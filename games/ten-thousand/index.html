@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ten Thousand | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/dice/dice.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Ten Thousand</h1>
+        <div id="setup" class="toolbar">
+            <label>Players
+                <select id="opponents">
+                    <option value="computer">You and the computer</option>
+                    <option value="2">2 players</option>
+                    <option value="3">3 players</option>
+                    <option value="4">4 players</option>
+                </select>
+            </label>
+            <button type="button" id="start" class="button">Start Game</button>
+        </div>
+        <div id="game" class="dice-game" hidden>
+            <ol id="scoreboard" class="scoreboard"></ol>
+            <p id="message" class="message" role="status"></p>
+            <div class="dice-board">
+                <div id="dice" class="dice"></div>
+                <p class="points">
+                    <span>This turn: <strong id="turn-points">0</strong></span>
+                    <span>Selected: <strong id="selected-points">0</strong></span>
+                </p>
+            </div>
+            <div class="toolbar">
+                <button type="button" id="roll" class="button">Roll</button>
+                <button type="button" id="bank" class="button">Bank</button>
+                <button type="button" id="new-game" class="button-quiet">New Game</button>
+            </div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Roll six dice, then click the ones you want to score. You must pick at least one, and every die you pick has to score.</li>
+                <li>Bank your points to end your turn, or roll the dice you have left to try for more.</li>
+                <li>If a roll has nothing that scores, you lose all your points from that turn.</li>
+                <li>If all six dice score, you can roll all six again and keep adding to your turn.</li>
+                <li>You need 500 points in one turn to bank for the first time.</li>
+                <li>Once someone reaches 10,000, everyone else gets one last turn. The highest score wins.</li>
+            </ul>
+            <table>
+                <caption>Scoring</caption>
+                <tbody>
+                    <tr><th scope="row">Each 1</th><td>100</td></tr>
+                    <tr><th scope="row">Each 5</th><td>50</td></tr>
+                    <tr><th scope="row">Three 1s</th><td>1,000</td></tr>
+                    <tr><th scope="row">Three 2s, 3s, 4s, 5s or 6s</th><td>100 × the number</td></tr>
+                    <tr><th scope="row">Four, five or six of a kind</th><td>Doubles for each die past three</td></tr>
+                    <tr><th scope="row">1, 2, 3, 4, 5, 6</th><td>1,500</td></tr>
+                    <tr><th scope="row">Three different pairs</th><td>1,500</td></tr>
+                </tbody>
+            </table>
+            <p>Dice only count together if they were rolled together.</p>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2 id="result"></h2>
+        <p id="final-scores"></p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

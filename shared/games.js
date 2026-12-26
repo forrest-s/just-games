@@ -58,6 +58,14 @@ JG.games = [
         ready: true,
         art: [['K', 'clubs'], ['A', 'diamonds']]
     },
+    {
+        id: 'ten-thousand',
+        name: 'Ten Thousand',
+        description: 'Keep rolling for points or bank them before you lose them. 1 to 4 players.',
+        category: 'dice',
+        ready: true,
+        dice: [1, 5, 1]
+    }
 ];
 
 // index.html is spelled out so links also work when pages are opened as files.
