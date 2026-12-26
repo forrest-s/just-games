@@ -18,6 +18,14 @@ JG.games = [
         ready: true,
         art: [['Q', 'hearts'], ['Q', 'spades']]
     },
+    {
+        id: 'solitaire',
+        name: 'Solitaire',
+        description: 'Build each suit from ace to king, drawing from the stock.',
+        category: 'cards',
+        ready: true,
+        art: [['K', 'spades'], ['Q', 'diamonds'], ['J', 'clubs']]
+    },
 ];
 
 // index.html is spelled out so links also work when pages are opened as files.

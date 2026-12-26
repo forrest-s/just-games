@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solitaire | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/cards/table.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/cards/cards.js" defer></script>
+    <script src="../../shared/cards/table.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Solitaire</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <button type="button" id="restart" class="button-quiet">Restart</button>
+            <button type="button" id="undo" class="button-quiet">Undo</button>
+            <button type="button" id="finish" class="button" hidden>Finish</button>
+            <label>Draw
+                <select id="draw-count">
+                    <option value="1">1 card</option>
+                    <option value="3">3 cards</option>
+                </select>
+            </label>
+            <p>Moves: <span id="move-counter">0</span></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="board-area">
+            <div id="board" class="board show-corner-suits"></div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Move all 52 cards to the four suit piles at the top right, each built from ace to king.</li>
+                <li>In the columns, place a card on one that is a rank higher. Hearts and diamonds go on spades and clubs, and the other way round. Only a king can go in an empty column.</li>
+                <li>Face-up cards in a column move together with everything on top of them.</li>
+                <li>Click the stock at the top left to draw. When it runs out, click it again to turn the drawn cards over. You can do this as often as you like.</li>
+                <li>Drag cards, or click a card and then where it should go. Click a card twice to send it to its suit pile.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2>You won!</h2>
+        <p>You finished in <span id="win-moves"></span> moves.</p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

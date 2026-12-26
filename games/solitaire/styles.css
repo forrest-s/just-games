@@ -1,0 +1,13 @@
+/* The rest of the layout is in shared/cards/table.css. */
+.board {
+    --columns: 7;
+}
+
+/* The last three drawn cards are spread out to the right. */
+.waste {
+    grid-column: span 2;
+}
+
+.waste .card {
+    left: calc(var(--card-w) * 0.42 * max(0, var(--up) - max(0, var(--pile-up) - 3)));
+}
