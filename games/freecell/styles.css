@@ -1,0 +1,4 @@
+/* The rest of the layout is in shared/cards/table.css. */
+.board {
+    --columns: 8;
+}

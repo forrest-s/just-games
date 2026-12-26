@@ -26,6 +26,14 @@ JG.games = [
         ready: true,
         art: [['K', 'spades'], ['Q', 'diamonds'], ['J', 'clubs']]
     },
+    {
+        id: 'freecell',
+        name: 'FreeCell',
+        description: 'Every card is face up. Use four free cells to sort them all.',
+        category: 'cards',
+        ready: true,
+        art: [['A', 'spades'], ['A', 'hearts'], ['A', 'clubs'], ['A', 'diamonds']]
+    },
 ];
 
 // index.html is spelled out so links also work when pages are opened as files.
