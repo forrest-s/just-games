@@ -50,6 +50,14 @@ JG.games = [
         ready: true,
         art: [['7', 'hearts'], ['8', 'clubs'], ['9', 'diamonds']]
     },
+    {
+        id: 'war',
+        name: 'War',
+        description: 'Flip cards against the computer. The higher card takes both.',
+        category: 'cards',
+        ready: true,
+        art: [['K', 'clubs'], ['A', 'diamonds']]
+    },
 ];
 
 // index.html is spelled out so links also work when pages are opened as files.

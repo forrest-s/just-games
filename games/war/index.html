@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>War | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/cards/cards.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>War</h1>
+        <div class="toolbar">
+            <button type="button" id="flip" class="button">Flip</button>
+            <button type="button" id="auto" class="button-quiet" aria-pressed="false">Auto Play</button>
+            <button type="button" id="new-game" class="button-quiet">New Game</button>
+            <p>Rounds: <span id="round-counter">0</span></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="war-board">
+            <section class="side" id="computer" aria-label="Computer">
+                <div class="deck">
+                    <p>Computer: <span class="count">26</span></p>
+                    <div class="pile"></div>
+                </div>
+                <div class="played"></div>
+            </section>
+            <section class="side" id="player" aria-label="You">
+                <div class="deck">
+                    <p>You: <span class="count">26</span></p>
+                    <div class="pile"></div>
+                </div>
+                <div class="played"></div>
+            </section>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>The deck is split between you and the computer. You both turn over a card, and the higher one takes both. Aces are high.</li>
+                <li>If they match, it's war: each side adds three cards face down and one face up, and the higher one takes everything.</li>
+                <li>With too few cards for a war, a player turns over their last card. A player with none left loses.</li>
+                <li>Whoever ends up with all 52 cards wins.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2 id="result"></h2>
+        <p>The game took <span id="win-rounds"></span> rounds.</p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

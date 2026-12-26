@@ -1,0 +1,68 @@
+/* The page layout is in shared/base.css. */
+.war-board {
+    --card-w: 84px;
+    display: grid;
+    gap: 1.5rem;
+    width: min(100%, 34rem);
+    margin: 0 auto;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: var(--board);
+}
+
+.side {
+    display: flex;
+    align-items: end;
+    gap: 1.5rem;
+}
+
+.deck {
+    flex: none;
+    width: 7.5rem;
+}
+
+.deck p {
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+}
+
+.war-board .pile {
+    width: var(--card-w);
+}
+
+.war-board .pile .card {
+    cursor: pointer;
+}
+
+#computer .pile .card {
+    cursor: default;
+}
+
+.played {
+    container-type: inline-size;
+    position: relative;
+    flex: 1;
+    height: calc(var(--card-w) * 1.4);
+}
+
+/* Overlapped, and squeezed closer together when several wars in a row need the room. */
+.played .card {
+    position: absolute;
+    left: calc(var(--index) * min(var(--card-w) * 0.28, (100cqw - var(--card-w)) / max(1, var(--count) - 1)));
+}
+
+/* The winning card of a round. */
+.played .card.winner .card-face {
+    box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+@media (max-width: 640px) {
+    .war-board {
+        --card-w: 64px;
+        padding: 0.9rem;
+    }
+
+    .side {
+        gap: 0.5rem;
+    }
+}
