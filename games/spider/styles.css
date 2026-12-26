@@ -1,0 +1,16 @@
+/* The rest of the layout is in shared/cards/table.css. */
+.board {
+    --columns: 10;
+}
+
+/* Finished runs sit at the right of the top row. */
+.stock {
+    grid-column: 1 / span 2;
+}
+
+@media (max-width: 640px) {
+    .board {
+        --gap: 2px;
+        --pad: 4px;
+    }
+}
