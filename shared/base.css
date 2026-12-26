@@ -1,0 +1,256 @@
+/* Site-wide styles. Colours come from the theme chosen in themes.js. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+h1, h2, h3 {
+    line-height: 1.2;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Header */
+site-header {
+    display: block;
+    min-height: 65px;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 65px;
+    padding: 0.5rem clamp(1rem, 4vw, 2.5rem);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.site-name {
+    color: inherit;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+}
+
+/* Buttons and form controls */
+.button,
+.button-quiet {
+    display: inline-block;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button-quiet {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+.button:hover,
+.button-quiet:hover {
+    filter: brightness(1.08);
+}
+
+.button-quiet:hover {
+    border-color: var(--accent);
+}
+
+select {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Appearance menu */
+.appearance-menu {
+    position: fixed;
+    inset: 73px 1rem auto auto;
+    width: min(20rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 90px);
+    margin: 0;
+    padding: 1rem;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 12px 32px #0004;
+}
+
+.appearance-menu fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.appearance-menu fieldset + fieldset {
+    margin-top: 1rem;
+}
+
+.appearance-menu legend {
+    padding: 0;
+    font-weight: 700;
+}
+
+.appearance-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    cursor: pointer;
+}
+
+.appearance-option input {
+    accent-color: var(--accent);
+}
+
+.theme-swatch,
+.deck-swatch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 64px;
+    height: 44px;
+}
+
+.theme-swatch {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+}
+
+.theme-swatch i {
+    width: 18px;
+    height: 24px;
+    border-radius: 4px;
+    background: var(--board);
+}
+
+.theme-swatch i + i {
+    background: var(--accent);
+}
+
+.deck-swatch i {
+    display: grid;
+    place-content: center;
+    width: 30px;
+    height: 42px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-style: normal;
+    line-height: 1.1;
+}
+
+/* Shown when a game is won */
+.win-dialog {
+    padding: 1.5rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: center;
+}
+
+.win-dialog::backdrop {
+    background: #0009;
+}
+
+.win-dialog .button {
+    margin-top: 1rem;
+}
+
+/* Page layout */
+.page {
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.5rem) clamp(0.75rem, 4vw, 2.5rem);
+}
+
+/* Game pages: heading, toolbar, message, board, rules */
+.game-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.game-page h1,
+.message {
+    text-align: center;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 0.75rem;
+}
+
+.toolbar select {
+    margin-left: 0.25rem;
+}
+
+.message {
+    min-height: 1.5em; /* keeps the board still when a message appears */
+}
+
+.rules {
+    max-width: 42rem;
+    margin: 0 auto;
+}
+
+.rules summary {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rules ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.not-ready {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+}
+
+.button:disabled,
+.button-quiet:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

@@ -1,0 +1,86 @@
+/* Set --card-w on a board to resize its cards. Everything else scales with it. */
+.card {
+    --w: var(--card-w, 64px);
+    position: relative;
+    display: block;
+    width: var(--w);
+    height: calc(var(--w) * 1.4);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--w) * 0.12);
+    background: none;
+    font: inherit;
+}
+
+button.card {
+    cursor: pointer;
+}
+
+.card-back,
+.card-face {
+    box-sizing: border-box;
+    border: 1px solid var(--card-edge);
+    border-radius: inherit;
+}
+
+.card > .card-back,
+.card > .card-face {
+    position: absolute;
+    inset: 0;
+}
+
+.card-back {
+    background: var(--card-back);
+    box-shadow: inset 0 0 0 calc(var(--w, 32px) * 0.05) var(--card-face);
+}
+
+.card-face {
+    background: var(--card-face);
+    color: var(--suit-spades);
+}
+
+.card:not(.face-up) > .card-face,
+.card.face-up > .card-back {
+    visibility: hidden;
+}
+
+[data-suit="hearts"] { color: var(--suit-hearts); }
+[data-suit="diamonds"] { color: var(--suit-diamonds); }
+[data-suit="spades"] { color: var(--suit-spades); }
+[data-suit="clubs"] { color: var(--suit-clubs); }
+
+.card-rank {
+    position: absolute;
+    top: 6%;
+    left: 9%;
+    font-size: calc(var(--w) * 0.3);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.card-face:not([data-suit]) .card-rank {
+    font-size: calc(var(--w) * 0.22);
+}
+
+.card-symbol {
+    position: absolute;
+    right: 9%;
+    bottom: 6%;
+    font-size: calc(var(--w) * 0.56);
+    line-height: 1;
+}
+
+/* Overlapping cards hide the large symbol, so games that stack cards add
+   `show-corner-suits` to the board to repeat the suit beside the rank. */
+.card-corner-suit {
+    display: none;
+}
+
+.show-corner-suits .card-corner-suit {
+    display: block;
+    position: absolute;
+    top: 6%;
+    right: 9%;
+    font-size: calc(var(--w) * 0.3);
+    line-height: 1;
+}

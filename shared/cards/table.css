@@ -1,0 +1,112 @@
+/* Layout for solitaire-style games. Used with table.js.
+   A game sets --columns (cards across) on .board. */
+.board-area {
+    container-type: inline-size;
+}
+
+.board {
+    --gap: 10px;
+    --pad: 14px;
+    /* Fill the width, but no larger than the window's height comfortably allows. */
+    --card-w: min(
+        92px,
+        max(60px, (100dvh - 310px) / 7),
+        (100cqw - 2 * var(--pad) - (var(--columns) - 1) * var(--gap)) / var(--columns)
+    );
+    /* How much of a covered card shows, relative to card width. */
+    --fan: 0.38;
+    --min-fan: 0.37; /* the least that keeps its rank and suit readable */
+    --down-fan: 0.16; /* for face-down cards */
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--card-w));
+    gap: calc(var(--gap) * 1.6) var(--gap);
+    width: max-content;
+    margin: 0 auto;
+    padding: var(--pad);
+    border-radius: 12px;
+    background: var(--board);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.pile {
+    position: relative;
+    height: calc(var(--card-w) * 1.4);
+}
+
+/* table.js sets --pile-down and --pile-up (cards in the pile by side), and on each
+   card --down and --up (cards beneath it by side). */
+.pile.column {
+    /* Longest fan, in card widths. Longer columns squeeze up, then grow. */
+    --longest: 4.2;
+    --down-space: calc(var(--pile-down) * var(--down-fan));
+    height: calc(var(--card-w)
+        * (max(var(--longest), var(--down-space) + var(--min-fan) * (var(--pile-up) - 1)) + 1.4));
+}
+
+.slot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--card-w);
+    height: calc(var(--card-w) * 1.4);
+    padding: 0;
+    border: 2px dashed var(--muted);
+    border-radius: calc(var(--card-w) * 0.12);
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: calc(var(--card-w) * 0.5);
+    line-height: 1;
+}
+
+.pile .card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    cursor: default;
+}
+
+.column .card {
+    top: calc(var(--card-w) * (var(--down) * var(--down-fan) + var(--up)
+        * max(var(--min-fan), min(var(--fan), (var(--longest) - var(--down-space)) / max(1, var(--pile-up) - 1)))));
+}
+
+.pile .card.movable {
+    cursor: grab;
+    touch-action: none; /* lets a finger drag the card instead of the page */
+}
+
+.stock .card,
+.stock .slot:not(.spent) {
+    cursor: pointer;
+}
+
+.pile .card.selected .card-face {
+    box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.pile .card.dragging {
+    z-index: 10;
+    cursor: grabbing;
+}
+
+@media (max-width: 640px) {
+    .board {
+        --gap: 4px;
+        --pad: 6px;
+        --fan: 0.5;
+        --min-fan: 0.48;
+        --down-fan: 0.2;
+    }
+
+    .pile.column {
+        --longest: 6;
+    }
+
+    .board .card-rank,
+    .board .card-corner-suit {
+        font-size: calc(var(--w) * 0.4);
+        letter-spacing: -0.08em;
+    }
+}

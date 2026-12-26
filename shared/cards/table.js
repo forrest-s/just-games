@@ -1,0 +1,353 @@
+// The table for solitaire-style games: piles of cards you move by dragging,
+// clicking or keyboard, with undo, restart, automatic finishing and winning.
+// A game supplies its piles and rules; see games/freecell/script.js.
+//
+// The page needs elements with these ids: board, message, move-counter, new-game,
+// restart, undo, win-dialog and win-moves, plus finish if the game can finish itself.
+//
+// options:
+//   piles           [{ type, label, suit, slotText }] in board order. Types are up to the
+//                   game, except 'foundation' (needs `suit`), which is handled here.
+//   deal(cards)     puts the shuffled cards into piles; set card.faceUp = false to hide one
+//   pickUp(pile, card)  the cards that move when `card` is picked up, or null
+//   accepts(to, cards)  whether a pile that isn't a foundation takes these cards
+//   hasMoves()      false when the player is stuck
+// optional:
+//   createDeck()    the cards to play with, if not one standard deck
+//   isWon()         if winning isn't filling every foundation
+//   canFinish()     true when the rest of the game can be played automatically
+//   limit(to)       the most cards that can move to a pile at once
+//   afterMove(from) runs after cards leave `from`, e.g. to turn over the next one
+//   onClick(pile)   return true if the game handled a click on this pile itself
+//   finishStep()    when no card can go to a foundation, plays a move that helps,
+//                   or returns false if there is none
+//   onRender()      runs after the table is drawn
+JG.createCardTable = options => {
+    const DRAG_DISTANCE = 6; // px the pointer must travel before a click becomes a drag
+    const FINISH_STEP = 70; // ms between cards when finishing automatically
+
+    const board = document.getElementById('board');
+    const message = document.getElementById('message');
+    const moveCounter = document.getElementById('move-counter');
+    const undoButton = document.getElementById('undo');
+    const restartButton = document.getElementById('restart');
+    const finishButton = document.getElementById('finish');
+    const winDialog = document.getElementById('win-dialog');
+
+    const piles = options.piles.map(createPile);
+    const foundations = piles.filter(pile => pile.type === 'foundation');
+    board.append(...piles.map(pile => pile.element));
+
+    let deck = []; // the shuffled deck, kept so the game can be restarted
+    let history = []; // the state of every pile before each move
+    let selected = null; // { pile, cards } picked up by clicking
+    let drag = null; // { pile, cards, startX, startY, active }
+    let ignoreClick = false; // set when a drag ends, as the browser may also send a click
+    let finishTimer = null;
+
+    // ---- Setup ----
+
+    function createPile({ type, label, suit = null, slotText = '' }) {
+        const element = document.createElement('div');
+        element.className = `pile ${type}`;
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'slot';
+        slot.setAttribute('aria-label', `${label}, empty`);
+        slot.textContent = suit ? JG.cards.symbols[suit] : slotText;
+        element.append(slot);
+        return { type, suit, element, slot, cards: [] };
+    }
+
+    function newGame() {
+        deck = JG.cards.shuffle(options.createDeck?.() ?? JG.cards.createDeck()).map(card => ({
+            ...card,
+            value: JG.cards.ranks.indexOf(card.rank) + 1,
+            isRed: card.suit === 'hearts' || card.suit === 'diamonds',
+            faceUp: true,
+            element: JG.cards.createElement(card, { tag: 'button', faceUp: true })
+        }));
+        restart();
+    }
+
+    function restart() {
+        stopFinishing();
+        history = [];
+        selected = null;
+        drag = null;
+        for (const pile of piles) pile.cards = [];
+        for (const card of deck) card.faceUp = true;
+        options.deal(deck);
+        render();
+    }
+
+    // ---- Rules shared by every game ----
+
+    const last = pile => pile.cards[pile.cards.length - 1];
+
+    // Column order: one rank lower, on the other colour.
+    const fitsOn = (card, target) => card.isRed !== target.isRed && card.value === target.value - 1;
+
+    const foundationFor = card => foundations.find(pile => pile.suit === card.suit);
+
+    const limit = to => options.limit?.(to) ?? Infinity;
+
+    // Whether the cards may be placed there, ignoring how many can move at once.
+    function accepts(to, cards) {
+        if (to.type !== 'foundation') return options.accepts(to, cards);
+        const [card] = cards;
+        return cards.length === 1 && to.suit === card.suit && card.value === to.cards.length + 1;
+    }
+
+    const canMove = (from, to, cards) =>
+        from !== to && accepts(to, cards) && cards.length <= limit(to);
+
+    const isWon = () => options.isWon?.() ?? foundations.every(pile => pile.cards.length === 13);
+
+    // ---- Moves ----
+
+    // Runs any change to the piles as one move that can be undone.
+    function play(change) {
+        history.push(piles.map(pile => pile.cards.map(card => ({ card, faceUp: card.faceUp }))));
+        change();
+        selected = null;
+        render();
+        if (isWon()) {
+            stopFinishing();
+            document.getElementById('win-moves').textContent = history.length;
+            winDialog.showModal();
+        }
+    }
+
+    function move(from, to, count) {
+        play(() => {
+            to.cards.push(...from.cards.splice(-count));
+            options.afterMove?.(from);
+        });
+    }
+
+    // Tries a move the player asked for, and explains a run that is too long.
+    function tryMove(from, to, cards) {
+        // Any suit pile will do as a target: the card goes to its own.
+        if (to.type === 'foundation') to = foundationFor(cards[0]);
+        if (canMove(from, to, cards)) {
+            move(from, to, cards.length);
+            return true;
+        }
+        if (from !== to && accepts(to, cards)) {
+            const most = limit(to);
+            message.textContent = `You can only move ${most} ${most === 1 ? 'card' : 'cards'} there right now. `
+                + 'Empty a free cell or column to move more.';
+        }
+        return false;
+    }
+
+    function undo() {
+        if (history.length === 0 || finishTimer !== null) return;
+        history.pop().forEach((cards, i) => {
+            piles[i].cards = cards.map(({ card, faceUp }) => {
+                card.faceUp = faceUp;
+                return card;
+            });
+        });
+        selected = null;
+        render();
+    }
+
+    function finish() {
+        if (finishTimer !== null) return;
+        finishTimer = setInterval(() => {
+            const from = piles.find(pile => pile.type !== 'foundation' && pile.cards.length > 0
+                && last(pile).faceUp && accepts(foundationFor(last(pile)), [last(pile)]));
+            if (from) move(from, foundationFor(last(from)), 1);
+            else if (!options.finishStep?.()) stopFinishing();
+        }, FINISH_STEP);
+        render();
+    }
+
+    function stopFinishing() {
+        clearInterval(finishTimer);
+        finishTimer = null;
+    }
+
+    // ---- Drawing ----
+
+    function render() {
+        const focused = document.activeElement;
+        for (const pile of piles) {
+            const hidden = pile.cards.filter(card => !card.faceUp).length;
+            pile.element.style.setProperty('--pile-down', hidden);
+            pile.element.style.setProperty('--pile-up', pile.cards.length - hidden);
+            pile.slot.tabIndex = pile.cards.length === 0 ? 0 : -1;
+
+            // Each card's place depends on how many of each kind lie beneath it.
+            let down = 0;
+            let up = 0;
+            for (const card of pile.cards) {
+                const movable = options.pickUp(pile, card) !== null;
+                JG.cards.setFaceUp(card.element, card, card.faceUp);
+                card.element.style.setProperty('--down', down);
+                card.element.style.setProperty('--up', up);
+                card.element.classList.toggle('movable', movable);
+                card.element.tabIndex = movable || card === last(pile) ? 0 : -1;
+                if (card.faceUp) up++;
+                else down++;
+            }
+            pile.element.replaceChildren(pile.slot, ...pile.cards.map(card => card.element));
+        }
+        // Moving an element in the page drops its focus, so give it back.
+        if (board.contains(focused)) focused.focus({ preventScroll: true });
+
+        moveCounter.textContent = history.length;
+        undoButton.disabled = restartButton.disabled = history.length === 0;
+        if (finishButton) finishButton.hidden = finishTimer !== null || isWon() || !options.canFinish();
+        resetMessage();
+        renderSelection();
+        options.onRender?.();
+    }
+
+    // Clears any message, except that being stuck stays on show.
+    function resetMessage() {
+        message.textContent = isWon() || options.hasMoves()
+            ? '' : 'No moves left. Undo, restart or start a new game.';
+    }
+
+    function renderSelection() {
+        for (const card of deck) {
+            const isSelected = selected !== null && selected.cards.includes(card);
+            card.element.classList.toggle('selected', isSelected);
+            card.element.setAttribute('aria-pressed', isSelected);
+        }
+    }
+
+    // ---- Clicking (also covers keyboard and tapping) ----
+
+    function find(target) {
+        const pile = piles.find(candidate => candidate.element.contains(target));
+        const card = pile?.cards.find(candidate => candidate.element.contains(target));
+        return { pile, card };
+    }
+
+    board.addEventListener('click', event => {
+        // Keyboard clicks have a detail of 0 and never follow a drag.
+        if (ignoreClick && event.detail !== 0) {
+            ignoreClick = false;
+            return;
+        }
+        if (finishTimer !== null) return;
+        resetMessage();
+        const { pile, card } = find(event.target);
+        const previous = selected;
+        selected = null;
+
+        const hadFocus = pile?.element.contains(document.activeElement);
+        if (pile && options.onClick?.(pile)) {
+            // Keep focus on the pile, so a keyboard player can click it again.
+            if (hadFocus) (last(pile)?.element ?? pile.slot).focus({ preventScroll: true });
+            return renderSelection();
+        }
+
+        if (previous && pile) {
+            const clickedAgain = card === previous.cards[0];
+            const target = clickedAgain ? foundationFor(card) : pile;
+            const before = message.textContent;
+            if (target && tryMove(previous.pile, target, previous.cards)) return;
+            // Put the cards down after a second click that can't send them up,
+            // or once the player has been told why they can't move there.
+            if (clickedAgain || message.textContent !== before) return renderSelection();
+        }
+
+        const cards = card && options.pickUp(pile, card);
+        if (cards) selected = { pile, cards };
+        renderSelection();
+    });
+
+    // ---- Dragging ----
+
+    board.addEventListener('pointerdown', event => {
+        ignoreClick = false;
+        if (!event.isPrimary || event.button !== 0 || finishTimer !== null) return;
+        const { pile, card } = find(event.target);
+        const cards = card && options.pickUp(pile, card);
+        if (cards) drag = { pile, cards, startX: event.clientX, startY: event.clientY, active: false };
+    });
+
+    window.addEventListener('pointermove', event => {
+        if (!drag || !event.isPrimary) return;
+        const x = event.clientX - drag.startX;
+        const y = event.clientY - drag.startY;
+        if (!drag.active) {
+            if (Math.hypot(x, y) < DRAG_DISTANCE) return;
+            drag.active = true;
+            drag.cards[0].element.setPointerCapture(event.pointerId);
+            selected = null;
+            resetMessage();
+            renderSelection();
+            for (const card of drag.cards) card.element.classList.add('dragging');
+        }
+        for (const card of drag.cards) card.element.style.transform = `translate(${x}px, ${y}px)`;
+    });
+
+    window.addEventListener('pointerup', event => {
+        if (event.isPrimary) endDrag(true);
+    });
+    window.addEventListener('pointercancel', event => {
+        if (event.isPrimary) endDrag(false);
+    });
+
+    function endDrag(drop) {
+        const ended = drag;
+        drag = null;
+        if (!ended?.active) return;
+        ignoreClick = true;
+        const targets = drop ? pilesUnder(ended.cards[0].element) : [];
+        for (const { element } of ended.cards) {
+            element.classList.remove('dragging');
+            element.style.transform = '';
+        }
+        // Dropped mostly over where it came from: put it back.
+        for (const to of targets) {
+            if (to === ended.pile || tryMove(ended.pile, to, ended.cards)) break;
+        }
+    }
+
+    // Piles the dragged card overlaps, most overlapped first, so drops needn't be exact.
+    function pilesUnder(element) {
+        const card = element.getBoundingClientRect();
+        return piles
+            .map(pile => {
+                const rect = pile.element.getBoundingClientRect();
+                const width = Math.min(card.right, rect.right) - Math.max(card.left, rect.left);
+                const height = Math.min(card.bottom, rect.bottom) - Math.max(card.top, rect.top);
+                return { pile, area: Math.max(0, width) * Math.max(0, height) };
+            })
+            .filter(({ area }) => area > 0)
+            .sort((a, b) => b.area - a.area)
+            .map(({ pile }) => pile);
+    }
+
+    // ---- Buttons and shortcuts ----
+
+    document.getElementById('new-game').addEventListener('click', newGame);
+    restartButton.addEventListener('click', restart);
+    undoButton.addEventListener('click', undo);
+    finishButton?.addEventListener('click', finish);
+    winDialog.addEventListener('close', newGame);
+
+    document.addEventListener('keydown', event => {
+        if (winDialog.open || drag?.active) return;
+        if (event.key === 'Escape' && selected) {
+            selected = null;
+            renderSelection();
+        } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z') {
+            event.preventDefault();
+            undo();
+        }
+    });
+
+    return {
+        piles, foundations, newGame, render, play, move, canMove, fitsOn, last,
+        moveCount: () => history.length,
+        say: text => { message.textContent = text; }
+    };
+};

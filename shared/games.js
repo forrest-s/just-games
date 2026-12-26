@@ -1,0 +1,16 @@
+// Every game on the site. The home page is built from this list.
+// To add a game: create games/<id>/index.html and add an entry here.
+//   category  groups games on the home page (add new ones to `categories`)
+//   ready     false marks the tile "Not playable yet"
+//   art       cards shown on the tile, as [rank, suit]
+//   dice      or dice shown on the tile, as numbers; other games can use `icon`, an emoji
+JG.categories = [
+    { id: 'cards', name: 'Card games' },
+    { id: 'dice', name: 'Dice games' }
+];
+
+JG.games = [
+];
+
+// index.html is spelled out so links also work when pages are opened as files.
+JG.gameUrl = game => `${JG.root}games/${game.id}/index.html`;

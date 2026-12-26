@@ -1,0 +1,51 @@
+/* Set --die-size to resize dice. Everything else scales with it. */
+.die {
+    --size: var(--die-size, 64px);
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    padding: calc(var(--size) * 0.14);
+    border: 1px solid var(--die-edge);
+    border-radius: calc(var(--size) * 0.2);
+    background: var(--die-face);
+}
+
+button.die {
+    cursor: pointer;
+}
+
+button.die:disabled {
+    cursor: default;
+}
+
+.die .pip {
+    width: calc(var(--size) * 0.18);
+    height: calc(var(--size) * 0.18);
+    border-radius: 50%;
+    background: var(--die-pip);
+}
+
+.dice-swatch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 64px;
+    height: 44px;
+}
+
+.dice-swatch .die {
+    --die-size: 30px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .die.rolling {
+        animation: die-roll 0.35s ease-out;
+    }
+}
+
+@keyframes die-roll {
+    from { transform: rotate(-160deg) scale(0.7); }
+}
