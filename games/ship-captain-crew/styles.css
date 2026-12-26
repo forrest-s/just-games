@@ -1,0 +1,6 @@
+/* The ship, captain and crew, once found. */
+.dice .die.kept {
+    translate: 0 -10px;
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}

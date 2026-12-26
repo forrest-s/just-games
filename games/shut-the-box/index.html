@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shut the Box | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/dice/game.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/dice/dice.js" defer></script>
+    <script src="../../shared/dice/game.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Shut the Box</h1>
+        <div id="setup" class="toolbar">
+            <label>Players
+                <select id="opponents">
+                    <option value="computer">You and the computer</option>
+                    <option value="1">Just you</option>
+                    <option value="2">2 players</option>
+                    <option value="3">3 players</option>
+                    <option value="4">4 players</option>
+                </select>
+            </label>
+            <button type="button" id="start" class="button">Start Game</button>
+        </div>
+        <div id="game" class="dice-game" hidden>
+            <ol id="scoreboard" class="scoreboard"></ol>
+            <p id="message" class="message" role="status"></p>
+            <div class="dice-board">
+                <div id="tiles" class="tiles" role="group" aria-label="Tiles"></div>
+                <div id="dice" class="dice"></div>
+                <p class="points">
+                    <span>Rolled: <strong id="total">–</strong></span>
+                    <span>Left open: <strong id="left">45</strong></span>
+                </p>
+            </div>
+            <div class="toolbar">
+                <button type="button" id="roll" class="button">Roll</button>
+                <button type="button" id="roll-one" class="button" hidden>Roll 1 Die</button>
+                <button type="button" id="new-game" class="button-quiet">New Game</button>
+            </div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Roll the dice, then shut open tiles that add up to exactly what you rolled. For an 8 you could shut the 8, or the 1 and 7, or the 1, 2 and 5.</li>
+                <li>Click the tiles you want. They shut as soon as they add up to your roll.</li>
+                <li>Once 7, 8 and 9 are shut, you can choose to roll just one die.</li>
+                <li>Your turn ends when no open tiles add up to your roll. Your score is the total of the tiles still open.</li>
+                <li>Everyone takes one turn, and the lowest score wins. Shutting every tile scores 0.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2 id="result"></h2>
+        <p id="final-scores"></p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

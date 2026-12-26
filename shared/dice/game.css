@@ -1,6 +1,12 @@
+/* Layout for turn-based dice games. Used with game.js. */
 .dice-game {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
+}
+
+.dice-game[hidden] {
+    display: none;
 }
 
 .scoreboard {
@@ -25,6 +31,10 @@
 
 .scoreboard li[aria-current] {
     border-color: var(--accent);
+}
+
+.scoreboard small {
+    color: var(--muted);
 }
 
 .scoreboard strong {
@@ -68,7 +78,9 @@
 
 .points {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
 }
 
 .rules table {

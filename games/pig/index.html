@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pig | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/dice/game.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/dice/dice.js" defer></script>
+    <script src="../../shared/dice/game.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Pig</h1>
+        <div id="setup" class="toolbar">
+            <label>Players
+                <select id="opponents">
+                    <option value="computer">You and the computer</option>
+                    <option value="2">2 players</option>
+                    <option value="3">3 players</option>
+                    <option value="4">4 players</option>
+                </select>
+            </label>
+            <button type="button" id="start" class="button">Start Game</button>
+        </div>
+        <div id="game" class="dice-game" hidden>
+            <ol id="scoreboard" class="scoreboard"></ol>
+            <p id="message" class="message" role="status"></p>
+            <div class="dice-board">
+                <div id="dice" class="dice"></div>
+                <p class="points">
+                    <span>This turn: <strong id="turn-points">0</strong></span>
+                </p>
+            </div>
+            <div class="toolbar">
+                <button type="button" id="roll" class="button">Roll</button>
+                <button type="button" id="bank" class="button">Bank</button>
+                <button type="button" id="new-game" class="button-quiet">New Game</button>
+            </div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Roll the die as many times as you like. Each roll adds to your points for the turn.</li>
+                <li>Bank your points to keep them and end your turn.</li>
+                <li>Roll a 1 and you lose the points from that turn.</li>
+                <li>The first to 100 wins.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2 id="result"></h2>
+        <p id="final-scores"></p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

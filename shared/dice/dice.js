@@ -29,6 +29,26 @@ JG.dice = {
         element.setAttribute('aria-label', `Die showing ${value}`);
     },
 
+    // Builds the dice for a game, as buttons if they can be clicked. Games change `state`.
+    createSet(count, onClick) {
+        return Array.from({ length: count }, (_, i) => {
+            const element = this.createElement(i + 1, { tag: onClick ? 'button' : 'div' });
+            const die = { value: i + 1, state: 'free', element };
+            if (onClick) element.addEventListener('click', () => onClick(die));
+            else element.setAttribute('role', 'img');
+            return die;
+        });
+    },
+
+    // Gives each die a new random value.
+    throwDice(dice) {
+        for (const die of dice) {
+            die.value = this.roll();
+            this.setValue(die.element, die.value);
+            this.animate(die.element);
+        }
+    },
+
     // Plays the rolling animation, restarting it if it is already running.
     animate(element) {
         element.classList.remove('rolling');

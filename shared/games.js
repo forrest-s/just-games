@@ -65,6 +65,38 @@ JG.games = [
         category: 'dice',
         ready: true,
         dice: [1, 5, 1]
+    },
+    {
+        id: 'yacht',
+        name: 'Yacht',
+        description: 'Roll five dice up to three times and fill in your scorecard. 1 to 4 players.',
+        category: 'dice',
+        ready: true,
+        dice: [4, 4, 4]
+    },
+    {
+        id: 'pig',
+        name: 'Pig',
+        description: 'One die. Keep rolling for more, but a 1 loses the lot. 1 to 4 players.',
+        category: 'dice',
+        ready: true,
+        dice: [1]
+    },
+    {
+        id: 'shut-the-box',
+        name: 'Shut the Box',
+        description: 'Roll two dice and shut the tiles that add up to them. 1 to 4 players.',
+        category: 'dice',
+        ready: true,
+        dice: [6, 3]
+    },
+    {
+        id: 'ship-captain-crew',
+        name: 'Ship, Captain, Crew',
+        description: 'Find a 6, 5 and 4 in three rolls, then go for the biggest cargo. 1 to 4 players.',
+        category: 'dice',
+        ready: true,
+        dice: [6, 5, 4]
     }
 ];
 

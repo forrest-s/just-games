@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ship, Captain, Crew | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/dice/game.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/dice/dice.js" defer></script>
+    <script src="../../shared/dice/game.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Ship, Captain, Crew</h1>
+        <div id="setup" class="toolbar">
+            <label>Players
+                <select id="opponents">
+                    <option value="computer">You and the computer</option>
+                    <option value="2">2 players</option>
+                    <option value="3">3 players</option>
+                    <option value="4">4 players</option>
+                </select>
+            </label>
+            <button type="button" id="start" class="button">Start Game</button>
+        </div>
+        <div id="game" class="dice-game" hidden>
+            <ol id="scoreboard" class="scoreboard"></ol>
+            <p id="message" class="message" role="status"></p>
+            <div class="dice-board">
+                <div id="dice" class="dice"></div>
+                <p class="points">
+                    <span>Ship (6): <strong id="ship">–</strong></span>
+                    <span>Captain (5): <strong id="captain">–</strong></span>
+                    <span>Crew (4): <strong id="crew">–</strong></span>
+                    <span>Cargo: <strong id="cargo">–</strong></span>
+                    <span>Rolls left: <strong id="rolls-left">3</strong></span>
+                </p>
+            </div>
+            <div class="toolbar">
+                <button type="button" id="roll" class="button">Roll</button>
+                <button type="button" id="bank" class="button">Keep</button>
+                <button type="button" id="new-game" class="button-quiet">New Game</button>
+            </div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>You have three rolls to find a 6 (the ship), a 5 (the captain) and a 4 (the crew), in that order. You can find more than one in the same roll.</li>
+                <li>They are set aside for you as you find them. A 5 doesn't count until you have the 6, and a 4 doesn't count until you have both.</li>
+                <li>Once you have all three, the other two dice are your cargo. Keep it, or use any rolls you have left to roll both again. You can't go back to the old cargo.</li>
+                <li>Without all three, you bring home nothing.</li>
+                <li>The biggest cargo wins the round. If it's a tie, nobody does.</li>
+                <li>The first to win three rounds wins the game. A different player starts each round.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2 id="result"></h2>
+        <p id="final-scores"></p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

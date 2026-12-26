@@ -1,0 +1,46 @@
+.tiles {
+    --tile-w: clamp(24px, 7.6vw, 52px);
+    display: flex;
+    gap: clamp(3px, 1vw, 8px);
+}
+
+.tile {
+    width: var(--tile-w);
+    height: calc(var(--tile-w) * 1.6);
+    padding: 0;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-size: calc(var(--tile-w) * 0.55);
+    font-weight: 700;
+    cursor: pointer;
+    transition: translate 0.15s;
+}
+
+.tile:disabled {
+    cursor: default;
+}
+
+.tile[aria-pressed="true"] {
+    translate: 0 -8px;
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+}
+
+.tile.shut {
+    border: 2px dashed var(--muted);
+    background: none;
+    color: var(--muted);
+    opacity: 0.6;
+}
+
+/* Tiles that can't be part of this roll. */
+.tiles.choosing .tile:disabled:not(.shut) {
+    opacity: 0.45;
+}
+
+.dice .die[hidden] {
+    display: none;
+}
