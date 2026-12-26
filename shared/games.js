@@ -10,6 +10,14 @@ JG.categories = [
 ];
 
 JG.games = [
+    {
+        id: 'memory',
+        name: 'Memory',
+        description: 'Flip two cards at a time and find every pair. 1 to 4 players.',
+        category: 'cards',
+        ready: true,
+        art: [['Q', 'hearts'], ['Q', 'spades']]
+    },
 ];
 
 // index.html is spelled out so links also work when pages are opened as files.

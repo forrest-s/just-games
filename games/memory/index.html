@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/cards/cards.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page memory">
+        <h1>Memory</h1>
+        <div class="controls">
+            <div id="setup" class="setup">
+                <label for="num-players">Players</label>
+                <select id="num-players">
+                    <option value="1">1 Player</option>
+                    <option value="2">2 Players</option>
+                    <option value="3">3 Players</option>
+                    <option value="4">4 Players</option>
+                </select>
+                <button type="button" id="start-button" class="button">Start Game</button>
+            </div>
+            <div id="status" class="status" hidden>
+                <p>Moves: <span id="move-counter">0</span></p>
+                <p>Current Player: <span id="current-player-label"></span></p>
+                <button type="button" id="reset-game" class="button-quiet">Reset Game</button>
+            </div>
+        </div>
+        <div id="scoreboard" class="scoreboard"></div>
+        <div id="game-container" class="game-container" hidden></div>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2>Congratulations!</h2>
+        <p><span id="winner-name"></span> won with <span id="matches-count"></span> matches.</p>
+        <p>It took a total of <span id="turns-count"></span> turns.</p>
+        <button type="button" id="close-dialog-button" class="button">Close</button>
+    </dialog>
+</body>
+</html>

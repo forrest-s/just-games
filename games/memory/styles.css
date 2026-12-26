@@ -1,0 +1,61 @@
+.memory {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+}
+
+.memory [data-player="1"] { --player: #1d8a45; }
+.memory [data-player="2"] { --player: #2f6fe4; }
+.memory [data-player="3"] { --player: #db3b3b; }
+.memory [data-player="4"] { --player: #a24bd0; }
+
+.setup,
+.status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+}
+
+.scoreboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.25rem;
+}
+
+.scoreboard span {
+    display: inline-block;
+    min-width: 2rem;
+    padding: 0 0.4rem;
+    border: 2px solid var(--player);
+    border-radius: 6px;
+    text-align: center;
+}
+
+.game-container {
+    --columns: 9;
+    --gap: 8px;
+    --card-w: 64px;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--card-w));
+    gap: var(--gap);
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--board);
+}
+
+.game-container .card[data-player] {
+    box-shadow: 0 0 0 3px var(--player);
+}
+
+@media (max-width: 760px) {
+    .game-container {
+        --columns: 6;
+        --gap: 6px;
+        /* Fill the screen width, up to full-size cards. */
+        --card-w: min(64px, calc((100vw - 5rem - 5 * var(--gap)) / var(--columns)));
+        padding: 0.75rem;
+    }
+}
