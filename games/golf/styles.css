@@ -1,0 +1,13 @@
+/* The rest of the layout is in shared/cards/table.css. */
+.board {
+    --columns: 7;
+}
+
+/* Fills the top row, so cards can be dropped anywhere along it. */
+.waste {
+    grid-column: 2 / -1;
+}
+
+.column .card.movable {
+    cursor: pointer;
+}

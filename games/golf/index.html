@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golf | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/cards/table.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/cards/cards.js" defer></script>
+    <script src="../../shared/cards/table.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Golf</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <button type="button" id="restart" class="button-quiet">Restart</button>
+            <button type="button" id="undo" class="button-quiet">Undo</button>
+            <p>Cards left: <span id="cards-left">35</span></p>
+            <p>Moves: <span id="move-counter">0</span></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="board-area">
+            <div id="board" class="board show-corner-suits"></div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Clear all seven columns.</li>
+                <li>Play the bottom card of a column if it is one rank higher or lower than the last card played. Suits don't matter.</li>
+                <li>Aces and kings don't connect: only a 2 goes with an ace, and only a queen with a king.</li>
+                <li>If nothing fits, click the stock at the top left to turn over a new card. You only go through it once.</li>
+                <li>Click a card to play it, or drag it to the top row. The fewer cards left, the better your round.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2>You won!</h2>
+        <p>You finished in <span id="win-moves"></span> moves.</p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>
