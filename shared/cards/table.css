@@ -77,6 +77,10 @@
     touch-action: none; /* lets a finger drag the card instead of the page */
 }
 
+.one-click .pile .card.movable:not(.dragging) {
+    cursor: pointer;
+}
+
 .stock .card,
 .stock .slot:not(.spent) {
     cursor: pointer;

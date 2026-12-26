@@ -1,6 +1,9 @@
 (() => {
     const drawSelect = document.getElementById('draw-count');
     drawSelect.value = JG.storage.get('solitaire.draw') === 3 ? '3' : '1';
+    // Only offered when drawing one card, as drawing three needs all three on show.
+    const topOnly = document.getElementById('top-only');
+    topOnly.checked = JG.storage.get('solitaire.topOnly') === true;
 
     const table = JG.createCardTable({
         piles: [
@@ -14,10 +17,11 @@
         accepts,
         afterMove: turnOver,
         onClick: clickPile,
+        clickTargets,
         hasMoves,
         canFinish,
         finishStep: drawNextPlayable,
-        onRender: labelStock
+        onRender
     });
     const { piles, foundations, play, canMove, fitsOn, last } = table;
     const [stock, waste] = piles;
@@ -55,6 +59,16 @@
         if (from.type === 'column' && from.cards.length > 0) last(from).faceUp = true;
     }
 
+    // Where a click sends cards: a suit pile, then a column. Moving a whole column
+    // to an empty one is left out, as it changes nothing.
+    function clickTargets(from, cards) {
+        const isWholeColumn = from.type === 'column' && cards.length === from.cards.length;
+        return [
+            ...(from.type === 'foundation' ? [] : foundations),
+            ...columns.filter(pile => pile.cards.length > 0 || !isWholeColumn)
+        ];
+    }
+
     // ---- Stock ----
 
     function clickPile(pile) {
@@ -90,6 +104,13 @@
         return true;
     }
 
+    function onRender() {
+        const isDrawingOne = drawCount() === 1;
+        document.getElementById('top-only-label').hidden = !isDrawingOne;
+        waste.element.classList.toggle('top-only', isDrawingOne && topOnly.checked);
+        labelStock();
+    }
+
     function labelStock() {
         const count = stock.cards.length;
         if (count > 0) last(stock).element.setAttribute('aria-label', `Draw from the stock, ${count} left`);
@@ -122,6 +143,11 @@
     drawSelect.addEventListener('change', () => {
         JG.storage.set('solitaire.draw', drawCount());
         table.render();
+    });
+
+    topOnly.addEventListener('change', () => {
+        JG.storage.set('solitaire.topOnly', topOnly.checked);
+        onRender();
     });
 
     table.newGame();

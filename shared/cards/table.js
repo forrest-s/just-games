@@ -19,11 +19,17 @@
 //   limit(to)       the most cards that can move to a pile at once
 //   afterMove(from) runs after cards leave `from`, e.g. to turn over the next one
 //   onClick(pile)   return true if the game handled a click on this pile itself
+//   clickTargets(from, cards)  makes one click move cards, instead of picking them up for
+//                   a second click: returns the piles to try, best first. Cards that
+//                   would move are highlighted on hover.
+//   doubleClickTarget(from, cards, to)  with one-click moves, the pile a double click sends
+//                   cards to instead of `to`, where the first click put them, if any
 //   finishStep()    when no card can go to a foundation, plays a move that helps,
 //                   or returns false if there is none
 //   onRender()      runs after the table is drawn
 JG.createCardTable = options => {
     const DRAG_DISTANCE = 6; // px the pointer must travel before a click becomes a drag
+    const DOUBLE_CLICK = 400; // ms within which a second click in the same place is a double
     const FINISH_STEP = 70; // ms between cards when finishing automatically
 
     const board = document.getElementById('board');
@@ -37,10 +43,14 @@ JG.createCardTable = options => {
     const piles = options.piles.map(createPile);
     const foundations = piles.filter(pile => pile.type === 'foundation');
     board.append(...piles.map(pile => pile.element));
+    board.classList.toggle('one-click', Boolean(options.clickTargets));
 
     let deck = []; // the shuffled deck, kept so the game can be restarted
     let history = []; // the state of every pile before each move
     let selected = null; // { pile, cards } picked up by clicking
+    let pointer = null; // { x, y } over the board, for highlighting with one-click moves
+    let highlighted = []; // the cards a click would move
+    let lastSend = null; // { from, cards, to, time, x, y } the last one-click move
     let drag = null; // { pile, cards, startX, startY, active }
     let ignoreClick = false; // set when a drag ends, as the browser may also send a click
     let finishTimer = null;
@@ -74,6 +84,7 @@ JG.createCardTable = options => {
         stopFinishing();
         history = [];
         selected = null;
+        lastSend = null;
         drag = null;
         for (const pile of piles) pile.cards = [];
         for (const card of deck) card.faceUp = true;
@@ -144,6 +155,7 @@ JG.createCardTable = options => {
 
     function undo() {
         if (history.length === 0 || finishTimer !== null) return;
+        lastSend = null;
         history.pop().forEach((cards, i) => {
             piles[i].cards = cards.map(({ card, faceUp }) => {
                 card.faceUp = faceUp;
@@ -178,7 +190,9 @@ JG.createCardTable = options => {
             const hidden = pile.cards.filter(card => !card.faceUp).length;
             pile.element.style.setProperty('--pile-down', hidden);
             pile.element.style.setProperty('--pile-up', pile.cards.length - hidden);
-            pile.slot.tabIndex = pile.cards.length === 0 ? 0 : -1;
+            // With one-click moves, the only empty space worth clicking is the stock.
+            const isUseful = !options.clickTargets || pile.type === 'stock';
+            pile.slot.tabIndex = pile.cards.length === 0 && isUseful ? 0 : -1;
 
             // Each card's place depends on how many of each kind lie beneath it.
             let down = 0;
@@ -203,6 +217,7 @@ JG.createCardTable = options => {
         if (finishButton) finishButton.hidden = finishTimer !== null || isWon() || !options.canFinish();
         resetMessage();
         renderSelection();
+        updateHighlight();
         options.onRender?.();
     }
 
@@ -213,12 +228,42 @@ JG.createCardTable = options => {
     }
 
     function renderSelection() {
+        if (options.clickTargets) return;
         for (const card of deck) {
             const isSelected = selected !== null && selected.cards.includes(card);
             card.element.classList.toggle('selected', isSelected);
             card.element.setAttribute('aria-pressed', isSelected);
         }
     }
+
+    // ---- Highlighting, for games with one-click moves ----
+
+    function updateHighlight() {
+        if (!options.clickTargets || drag?.active) return;
+        const focused = document.activeElement;
+        const target = pointer ? document.elementFromPoint(pointer.x, pointer.y)
+            : board.contains(focused) && focused.matches(':focus-visible') ? focused : null;
+        const { pile, card } = find(target);
+        const cards = (finishTimer === null && card && options.pickUp(pile, card)) || [];
+        for (const { element } of highlighted) element.classList.remove('selected');
+        for (const { element } of cards) element.classList.add('selected');
+        highlighted = cards;
+    }
+
+    board.addEventListener('pointermove', event => {
+        pointer = { x: event.clientX, y: event.clientY };
+        updateHighlight();
+    });
+    board.addEventListener('pointerleave', () => {
+        pointer = null;
+        updateHighlight();
+    });
+    // Keyboard players see the same highlight on the focused card.
+    board.addEventListener('focusin', event => {
+        if (event.target.matches(':focus-visible')) pointer = null;
+        updateHighlight();
+    });
+    board.addEventListener('focusout', updateHighlight);
 
     // ---- Clicking (also covers keyboard and tapping) ----
 
@@ -247,6 +292,14 @@ JG.createCardTable = options => {
             return renderSelection();
         }
 
+        if (options.clickTargets) {
+            if (isDoubleClick(event)) return redirect();
+            const cards = card && options.pickUp(pile, card);
+            const to = cards && send(pile, cards);
+            lastSend = to && { from: pile, cards, to, time: event.timeStamp, x: event.clientX, y: event.clientY };
+            return;
+        }
+
         if (previous && pile) {
             const clickedAgain = card === previous.cards[0];
             const target = clickedAgain ? foundationFor(card) : pile;
@@ -261,6 +314,34 @@ JG.createCardTable = options => {
         if (cards) selected = { pile, cards };
         renderSelection();
     });
+
+    // Moves cards to the best place that takes them and returns it, or says why they can't move.
+    function send(from, cards) {
+        const targets = options.clickTargets(from, cards);
+        const to = targets.find(pile => canMove(from, pile, cards))
+            ?? targets.find(pile => from !== pile && accepts(pile, cards));
+        if (to) return tryMove(from, to, cards) ? to : null;
+        if (options.hasMoves()) message.textContent = `${JG.cards.name(cards[0])} has nowhere to go right now.`;
+        return null;
+    }
+
+    // The first click has already moved the cards, so this goes by place, not by card.
+    function isDoubleClick(event) {
+        return lastSend !== null && event.detail !== 0
+            && event.timeStamp - lastSend.time < DOUBLE_CLICK
+            && Math.hypot(event.clientX - lastSend.x, event.clientY - lastSend.y) < DRAG_DISTANCE;
+    }
+
+    // Swaps the first click's move for the double click's, as a single move. If the game
+    // has none, the second click does nothing, so it can't move the card underneath.
+    function redirect() {
+        const { from, cards, to } = lastSend;
+        lastSend = null;
+        const target = options.doubleClickTarget?.(from, cards, to);
+        if (!target) return;
+        undo();
+        move(from, target, cards.length);
+    }
 
     // ---- Dragging ----
 

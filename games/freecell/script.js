@@ -1,18 +1,20 @@
 (() => {
     const table = JG.createCardTable({
         piles: [
-            ...Array.from({ length: 4 }, (_, i) => ({ type: 'cell', label: `Free cell ${i + 1}` })),
             ...JG.cards.suits.map(suit => ({ type: 'foundation', label: `Suit pile for ${suit}`, suit })),
+            ...Array.from({ length: 4 }, (_, i) => ({ type: 'cell', label: `Free cell ${i + 1}` })),
             ...Array.from({ length: 8 }, (_, i) => ({ type: 'column', label: `Column ${i + 1}` }))
         ],
         deal: cards => cards.forEach((card, i) => columns[i % 8].cards.push(card)),
         pickUp,
         accepts,
         limit,
+        clickTargets,
+        doubleClickTarget,
         hasMoves,
         canFinish
     });
-    const { piles, canMove, fitsOn, last } = table;
+    const { piles, foundations, canMove, fitsOn, last } = table;
     const cells = piles.filter(pile => pile.type === 'cell');
     const columns = piles.filter(pile => pile.type === 'column');
 
@@ -33,6 +35,24 @@
         const freeCells = cells.filter(pile => pile.cards.length === 0).length;
         const emptyColumns = columns.filter(pile => pile !== to && pile.cards.length === 0).length;
         return (freeCells + 1) * 2 ** emptyColumns;
+    }
+
+    // Where a click sends cards: a suit pile, then a card they fit on, then an empty
+    // column, then a free cell. Moves that would change nothing are left out.
+    function clickTargets(from, cards) {
+        const isWholeColumn = from.type === 'column' && cards.length === from.cards.length;
+        return [
+            ...foundations,
+            ...columns.filter(pile => pile.cards.length > 0),
+            ...(isWholeColumn ? [] : columns.filter(pile => pile.cards.length === 0)),
+            ...(from.type === 'cell' ? [] : cells)
+        ];
+    }
+
+    // A double click puts a card in a free cell rather than in a column.
+    function doubleClickTarget(from, cards, to) {
+        if (from.type === 'cell' || to.type !== 'column' || cards.length > 1) return null;
+        return cells.find(pile => pile.cards.length === 0);
     }
 
     function hasMoves() {

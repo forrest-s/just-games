@@ -35,6 +35,7 @@
                     <option value="3">3 cards</option>
                 </select>
             </label>
+            <label id="top-only-label"><input type="checkbox" id="top-only"> Show only the top drawn card</label>
             <p>Moves: <span id="move-counter">0</span></p>
         </div>
         <p id="message" class="message" role="status"></p>
@@ -48,7 +49,8 @@
                 <li>In the columns, place a card on one that is a rank higher. Hearts and diamonds go on spades and clubs, and the other way round. Only a king can go in an empty column.</li>
                 <li>Face-up cards in a column move together with everything on top of them.</li>
                 <li>Click the stock at the top left to draw. When it runs out, click it again to turn the drawn cards over. You can do this as often as you like.</li>
-                <li>Drag cards, or click a card and then where it should go. Click a card twice to send it to its suit pile.</li>
+                <li>Point at a card to see what would move, then click to send it to its suit pile or, failing that, to a column that takes it.</li>
+                <li>To choose the spot yourself, drag the cards there.</li>
             </ul>
         </details>
     </main>

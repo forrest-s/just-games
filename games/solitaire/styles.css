@@ -11,3 +11,8 @@
 .waste .card {
     left: calc(var(--card-w) * 0.42 * max(0, var(--up) - max(0, var(--pile-up) - 3)));
 }
+
+/* Or stacked, so only the last one shows. */
+.waste.top-only .card {
+    left: 0;
+}
