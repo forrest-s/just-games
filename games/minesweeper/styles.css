@@ -1,0 +1,76 @@
+/* Boards too wide for the screen scroll sideways, so cells stay big enough to tap. */
+.mine-area {
+    container-type: inline-size;
+    overflow-x: auto;
+}
+
+.grid {
+    --pad: 6px;
+    --cell: min(36px, max(28px, (100cqw - 2 * var(--pad)) / var(--columns) - 1px));
+    display: grid;
+    grid-template-columns: repeat(var(--columns), var(--cell));
+    gap: 1px;
+    width: max-content;
+    margin: 0 auto;
+    padding: var(--pad);
+    border-radius: 8px;
+    background: var(--board);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.cell {
+    width: var(--cell);
+    height: var(--cell);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--muted) 45%, var(--surface));
+    color: var(--text);
+    font: inherit;
+    font-size: calc(var(--cell) * 0.58);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation; /* no zooming on a double tap */
+}
+
+.cell:hover:not(.open) {
+    filter: brightness(1.12);
+}
+
+.cell:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline-offset: -1px;
+}
+
+.cell.open {
+    border-color: transparent;
+    background: var(--surface);
+}
+
+.cell.hit {
+    background: light-dark(#e04545, #b3283a);
+}
+
+.cell.bad-flag {
+    background: light-dark(#fbd5d5, #6b2030);
+    color: light-dark(#a31515, #ffc4c4);
+}
+
+[data-near="1"] { color: light-dark(#1d4ed8, #7db4ff); }
+[data-near="2"] { color: light-dark(#15703a, #7ddc8f); }
+[data-near="3"] { color: light-dark(#c01c1c, #ff9a9a); }
+[data-near="4"] { color: light-dark(#6b21a8, #d3a8ff); }
+[data-near="5"] { color: light-dark(#9a3412, #ffb27a); }
+[data-near="6"] { color: light-dark(#0b6477, #6fe0e6); }
+[data-near="7"] { color: var(--text); }
+[data-near="8"] { color: var(--muted); }
+
+#flag-mode[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-text);
+}

@@ -6,7 +6,8 @@
 //   dice      or dice shown on the tile, as numbers; other games can use `icon`, an emoji
 JG.categories = [
     { id: 'cards', name: 'Card games' },
-    { id: 'dice', name: 'Dice games' }
+    { id: 'dice', name: 'Dice games' },
+    { id: 'puzzles', name: 'Puzzles' }
 ];
 
 JG.games = [
@@ -97,6 +98,22 @@ JG.games = [
         category: 'dice',
         ready: true,
         dice: [6, 5, 4]
+    },
+    {
+        id: 'sudoku',
+        name: 'Sudoku',
+        description: 'Fill the grid with 1 to 9, with no repeats. Easy, medium or hard.',
+        category: 'puzzles',
+        ready: true,
+        icon: '🔢'
+    },
+    {
+        id: 'minesweeper',
+        name: 'Minesweeper',
+        description: 'Clear the field without hitting a mine. Three board sizes.',
+        category: 'puzzles',
+        ready: true,
+        icon: '💣'
     }
 ];
 

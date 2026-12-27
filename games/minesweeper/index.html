@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minesweeper | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/puzzle.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Minesweeper</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <label>Difficulty
+                <select id="level">
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="expert">Expert</option>
+                </select>
+            </label>
+            <button type="button" id="flag-mode" class="button-quiet" aria-pressed="false">Flag Mode: Off</button>
+            <p>Mines left: <span id="mines-left">0</span></p>
+            <p>Time: <span id="time">0:00</span></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="mine-area">
+            <div id="grid" class="grid" role="group" aria-label="Minefield"></div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Open every cell that has no mine. A number tells you how many of the cells touching it, up to eight, have mines.</li>
+                <li>Click a cell to open it. Your first click is always safe.</li>
+                <li>Right-click a cell to flag it as a mine, or press and hold on a touchscreen. You can also turn on Flag Mode to flag with normal clicks.</li>
+                <li>Click a number that already has all its flags to open the other cells around it. A wrong flag there can set off a mine.</li>
+                <li>Beginner has 10 mines, Intermediate 40 and Expert 99. Now and then you may have to guess.</li>
+                <li>On a keyboard, use the arrow keys, Enter to open and F to flag.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2>You won!</h2>
+        <p>You cleared the field in <span id="win-time"></span>.</p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/puzzle.js" defer></script>
+    <script src="generator.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Sudoku</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <label>Difficulty
+                <select id="level">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </label>
+            <p>Time: <span id="time">0:00</span></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="sudoku">
+            <div id="grid" class="grid" role="group" aria-label="Sudoku grid"></div>
+            <div id="pad" class="pad" role="group" aria-label="Numbers"></div>
+            <div class="toolbar">
+                <button type="button" id="notes" class="button-quiet" aria-pressed="false">Notes: Off</button>
+                <button type="button" id="erase" class="button-quiet">Erase</button>
+                <button type="button" id="undo" class="button-quiet">Undo</button>
+                <button type="button" id="check" class="button-quiet">Check</button>
+            </div>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Fill the grid so that every row, every column and every 3 by 3 box has each number from 1 to 9 once.</li>
+                <li>Pick a cell, then a number. Pick the same number again to take it out.</li>
+                <li>Turn on Notes to pencil in numbers you are considering. They are cleared for you when that number goes in the same row, column or box.</li>
+                <li>Numbers that clash are marked right away. Check marks every wrong number.</li>
+                <li>Easy and Medium can always be solved one certain number at a time. Hard usually needs trickier reasoning, but every puzzle has just one solution.</li>
+                <li>On a keyboard, use the arrow keys, 1 to 9, Backspace to erase and N for notes.</li>
+                <li>Your game is saved if you leave the page.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2>Solved!</h2>
+        <p>You finished in <span id="win-time"></span>.</p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>
