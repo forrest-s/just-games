@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048 | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>2048</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <button type="button" id="undo" class="button-quiet">Undo</button>
+            <p>Score: <strong id="score">0</strong></p>
+            <p>Best: <strong id="best">0</strong></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div id="board" class="board" role="img" aria-label="Board"></div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Slide all the tiles at once with the arrow keys, or by swiping the board.</li>
+                <li>Two tiles with the same number merge into one when they meet, and the new number is added to your score.</li>
+                <li>After every move, a new 2 or 4 appears.</li>
+                <li>Make a 2048 tile to win, then keep going for as long as you can.</li>
+                <li>The game ends when the board is full and nothing can merge.</li>
+                <li>Your game is saved if you leave the page.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

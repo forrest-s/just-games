@@ -1,0 +1,79 @@
+.board {
+    --gap: clamp(8px, 2.4vw, 12px);
+    --cell: min(100px, (100vw - 2rem - 5 * var(--gap)) / 4, max(62px, (100dvh - 380px) / 4));
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, var(--cell));
+    gap: var(--gap);
+    width: max-content;
+    margin: 0 auto;
+    padding: var(--gap);
+    border-radius: 12px;
+    background: var(--board);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none; /* swipes move the tiles, not the page */
+}
+
+.cell,
+.tile {
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 8px;
+}
+
+.cell {
+    background: color-mix(in srgb, var(--surface) 45%, var(--board));
+}
+
+.tile {
+    position: absolute;
+    top: var(--gap);
+    left: var(--gap);
+    display: grid;
+    place-items: center;
+    translate: calc(var(--column) * (var(--cell) + var(--gap))) calc(var(--row) * (var(--cell) + var(--gap)));
+    background: #1f2a44;
+    color: #ffffff;
+    font-size: calc(var(--cell) * 0.45);
+    font-weight: 700;
+}
+
+.tile[data-digits="4"] { font-size: calc(var(--cell) * 0.36); }
+.tile[data-digits="5"] { font-size: calc(var(--cell) * 0.29); }
+.tile[data-digits="6"] { font-size: calc(var(--cell) * 0.24); }
+
+.tile[data-value="2"] { background: #fdf3dc; color: #3a2f1c; }
+.tile[data-value="4"] { background: #fbe0ab; color: #3a2f1c; }
+.tile[data-value="8"] { background: #f9b872; color: #3a2008; }
+.tile[data-value="16"] { background: #f59256; color: #331505; }
+.tile[data-value="32"] { background: #ee6f57; color: #2b0a04; }
+.tile[data-value="64"] { background: #c93a3f; }
+.tile[data-value="128"] { background: #b12a6b; }
+.tile[data-value="256"] { background: #8a2f96; }
+.tile[data-value="512"] { background: #5f3bb0; }
+.tile[data-value="1024"] { background: #3454b8; }
+.tile[data-value="2048"] { background: #0f6b63; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .tile {
+        transition: translate 0.12s ease-out;
+    }
+
+    .tile.new {
+        animation: tile-appear 0.15s 0.08s ease-out backwards;
+    }
+
+    .tile.merged {
+        z-index: 1;
+        animation: tile-merge 0.18s 0.06s ease-out;
+    }
+}
+
+@keyframes tile-appear {
+    from { scale: 0; }
+}
+
+@keyframes tile-merge {
+    50% { scale: 1.12; }
+}

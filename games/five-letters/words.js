@@ -1,0 +1,49 @@
+// The words the game can pick. To add one, put it anywhere in the list.
+JG.fiveLetterWords = `
+    about above actor adapt admit adopt adult after again agent agree ahead alarm album alert alien align
+    alike alive alley allow alone along alter amaze amber ample angel anger angle angry ankle apart apple
+    apply apron arena argue arise armor aroma array arrow aside asset attic audio avoid awake award aware
+    awful bacon badge bagel baker basic basil basin batch beach beard beast begin being belly below bench
+    berry birth black blade blame blank blast blaze blend bless blind blink block blond bloom board boast
+    bonus boost booth bored bound boxer brain brake brand brass brave bread break brick bride brief bring
+    brisk broad broom brown brush buddy build bunch bunny burst cabin cable camel candy canoe cargo carry
+    carve catch cause cedar chain chair chalk charm chart chase cheap check cheek cheer chess chest chick
+    chief child chili chill choir chore chunk cider cigar civil claim clash class clean clear clerk click
+    cliff climb cloak clock close cloth cloud clove clown coach coast cocoa color comet comic coral couch
+    cough could count court cover crack craft crane crash crawl crazy cream creek crime crisp crowd crown
+    crumb crush crust cubic curly curry curve cycle daily dairy daisy dance delay dense depth diary diner
+    dirty ditch diver dizzy doubt dough dozen draft drain drama dream dress dried drift drill drink drive
+    drove eager eagle early earth easel eight elbow elder elect empty enemy enjoy enter entry equal error
+    essay event every exact exist extra fable faint fairy faith false fancy favor feast fence ferry fever
+    fiber field fifth fifty fight final first flame flash fleet float flock flood floor flour fluid flute
+    focus foggy force forge forty found frame fresh fried front frost frown fruit fudge funny gauge ghost
+    giant giddy glade glass gleam globe glory glove going goose grace grade grain grand grant grape graph
+    grasp grass gravy great green greet grill grind groom group grove growl grown guard guess guest guide
+    habit handy happy harsh haste haunt heart heavy hedge hello hinge hobby honey honor horse hotel hound
+    house human humor hurry ideal igloo image index inner input irony issue ivory jeans jelly jewel joint
+    joker jolly judge juice juicy jumbo kayak kiosk kitty knife knock known koala label labor lance large
+    laser later laugh layer learn lemon level lever light lilac limit linen liver lobby local lodge logic
+    loose lover lower loyal lucky lunar lunch magic major mango maple march marsh match maybe mayor medal
+    melon mercy merge merit merry metal meter midst might minor mixer model money month moose moral motor
+    mount mouse mouth movie muddy music naval nerve never night noble noise north novel nurse nylon oasis
+    ocean offer often olive onion opera orbit order organ other otter outer owner paint panda panel panic
+    paper party pasta paste patch pause peace peach pearl pedal penny perch petal phone photo piano piece
+    pilot pinch pitch pixel pizza place plain plane plant plate plaza plump point polar porch pound power
+    press price pride prime print prize proof proud prune pulse punch pupil puppy purse queen quest quick
+    quiet quilt quite quote radar radio rainy raise ranch range rapid raven reach react ready realm relax
+    reply rider ridge right river roast robin robot rocky roman rough round route royal rugby ruler rural
+    salad salsa sandy sauce scale scarf scary scene scent scoop scope score scout scrub seven shade shake
+    shape share shark sharp sheep sheet shelf shell shift shine shiny shirt shock shore short shout shown
+    shrub sight silky silly since siren sixth sixty skate skill skirt slate sleep slice slide slope small
+    smart smell smile smoke snack snail snake sneak solar solid solve sorry sound soupy south space spare
+    spark speak spear speed spell spend spice spicy spike spill spine spoke spoon sport spray squad stack
+    staff stage stain stair stamp stand stare start state steak steam steel steep stern stick still sting
+    stone stool store storm story stove straw strip study stuff style sugar sunny super surge swamp sweat
+    sweep sweet swift swing sword syrup table tango taste teach thank theme there thick thief thing think
+    third thorn three throw thumb tiger tight timer title toast today token tooth topic torch total touch
+    tough towel tower track trade trail train treat trend trial tribe trick truck truly trunk trust truth
+    tulip tunic tutor twice twist under union unite until upper upset urban usual valid value vapor vault
+    verse video villa vinyl viola virus visit vital vivid vocal voice wagon waist waste watch water weary
+    weigh whale wheat wheel where while whirl white whole wider woman world worry worth would wound woven
+    wrist write wrong yacht yearn yeast yield young youth zebra
+`.trim().split(/\s+/);

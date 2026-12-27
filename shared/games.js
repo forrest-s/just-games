@@ -3,10 +3,11 @@
 //   category  groups games on the home page (add new ones to `categories`)
 //   ready     false marks the tile "Not playable yet"
 //   art       cards shown on the tile, as [rank, suit]
-//   dice      or dice shown on the tile, as numbers; other games can use `icon`, an emoji
+//   dice      or dice shown on the tile, as numbers; other games can use `icon`, an emoji or short text
 JG.categories = [
     { id: 'cards', name: 'Card games' },
     { id: 'dice', name: 'Dice games' },
+    { id: 'board', name: 'Board games' },
     { id: 'puzzles', name: 'Puzzles' }
 ];
 
@@ -60,6 +61,14 @@ JG.games = [
         art: [['K', 'clubs'], ['A', 'diamonds']]
     },
     {
+        id: 'blackjack',
+        name: 'Blackjack',
+        description: 'Beat the dealer to 21 with play chips. Double, split and all.',
+        category: 'cards',
+        ready: true,
+        art: [['A', 'spades'], ['J', 'hearts']]
+    },
+    {
         id: 'ten-thousand',
         name: 'Ten Thousand',
         description: 'Keep rolling for points or bank them before you lose them. 1 to 4 players.',
@@ -100,6 +109,14 @@ JG.games = [
         dice: [6, 5, 4]
     },
     {
+        id: 'four-in-a-row',
+        name: 'Four in a Row',
+        description: 'Line up four discs before the computer does, or play a friend.',
+        category: 'board',
+        ready: true,
+        icon: '🔴🟡'
+    },
+    {
         id: 'sudoku',
         name: 'Sudoku',
         description: 'Fill the grid with 1 to 9, with no repeats. Easy, medium or hard.',
@@ -114,6 +131,22 @@ JG.games = [
         category: 'puzzles',
         ready: true,
         icon: '💣'
+    },
+    {
+        id: '2048',
+        name: '2048',
+        description: 'Slide and merge the tiles until you reach 2048.',
+        category: 'puzzles',
+        ready: true,
+        icon: '2048'
+    },
+    {
+        id: 'five-letters',
+        name: 'Five Letters',
+        description: 'Guess the hidden word in six tries.',
+        category: 'puzzles',
+        ready: true,
+        icon: '🔤'
     }
 ];
 

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/cards/cards.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Blackjack</h1>
+        <div class="toolbar">
+            <p>Chips: <strong id="chips">0</strong></p>
+            <label>Bet
+                <select id="bet"></select>
+            </label>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="blackjack">
+            <h2>Dealer: <span id="dealer-total">–</span></h2>
+            <div id="dealer" class="cards"></div>
+            <h2>You</h2>
+            <div id="player" class="hands"></div>
+        </div>
+        <div class="toolbar">
+            <button type="button" id="deal" class="button">Deal</button>
+            <button type="button" id="restart" class="button" hidden>Get 1,000 More Chips</button>
+            <button type="button" id="hit" class="button" hidden>Hit</button>
+            <button type="button" id="stand" class="button" hidden>Stand</button>
+            <button type="button" id="double" class="button-quiet" hidden>Double</button>
+            <button type="button" id="split" class="button-quiet" hidden>Split</button>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Get closer to 21 than the dealer without going over. The chips are only for play and have no real value.</li>
+                <li>Number cards are worth their number, face cards are 10, and an ace is 1 or 11.</li>
+                <li>Hit to take a card, or Stand to stop. If you go over 21, you lose your bet.</li>
+                <li>Double doubles your bet for exactly one more card. You can do this on your first two cards.</li>
+                <li>Split turns two cards of the same value into two hands, each with its own bet. You can have up to four hands. Split aces get one card each.</li>
+                <li>The dealer draws to 16 and stands on every 17.</li>
+                <li>A win pays the same as your bet. An ace with a 10 or face card on the deal is blackjack, which pays one and a half times. If you tie, you get your bet back.</li>
+                <li>The cards come from six decks shuffled together. Leaving in the middle of a hand loses its bet.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

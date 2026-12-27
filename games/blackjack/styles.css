@@ -1,0 +1,42 @@
+.blackjack {
+    --card-w: clamp(58px, 15vw, 84px);
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--board);
+}
+
+.blackjack h2 {
+    font-size: 1rem;
+}
+
+.cards {
+    display: flex;
+    justify-content: center;
+    min-height: calc(var(--card-w) * 1.4);
+}
+
+.cards .card + .card {
+    margin-left: calc(var(--card-w) * -0.5);
+}
+
+.hands {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    min-height: calc(var(--card-w) * 1.4 + 3rem);
+}
+
+.hand {
+    padding: 0.5rem;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.hand.active {
+    border-color: var(--accent);
+}

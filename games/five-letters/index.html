@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Five Letters | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="words.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Five Letters</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Word</button>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div id="board" class="board"></div>
+        <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard"></div>
+        <p id="stats" class="stats"></p>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Guess the hidden five-letter word in six tries.</li>
+                <li>Green means the letter is in the right place. Yellow with a dashed edge means it is in the word, but somewhere else. Gray means it is not in the word.</li>
+                <li>If your guess repeats a letter more often than the word does, the extra ones are gray.</li>
+                <li>Any five letters count as a guess, even if they are not a real word.</li>
+                <li>Type on your keyboard or use the one on the screen.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

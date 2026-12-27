@@ -1,0 +1,92 @@
+.board {
+    --letter: min(58px, (100vw - 4rem) / 5, max(38px, (100dvh - 470px) / 6));
+    display: grid;
+    justify-content: center;
+    gap: 6px;
+}
+
+.row {
+    display: flex;
+    gap: 6px;
+}
+
+.letter {
+    display: grid;
+    place-items: center;
+    width: var(--letter);
+    height: var(--letter);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    font-size: calc(var(--letter) * 0.52);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.letter.typed {
+    border-color: var(--muted);
+}
+
+.keyboard {
+    display: grid;
+    gap: 6px;
+    width: min(100%, 32rem);
+    margin: 0.5rem auto 0;
+}
+
+.key-row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(3px, 1vw, 6px);
+}
+
+.key {
+    flex: 0 1 2.7rem;
+    min-width: 0;
+    height: 3.1rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: manipulation; /* no zooming on a double tap */
+}
+
+.key.wide {
+    flex-basis: 4.2rem;
+    font-size: 0.8rem;
+}
+
+[data-mark="right"] {
+    border-color: #1c7c45;
+    background: #1c7c45;
+    color: #ffffff;
+}
+
+/* The dashed edge tells it apart without relying on colour. */
+[data-mark="close"] {
+    border: 2px dashed #5c4300;
+    background: #f2c14b;
+    color: #2b2000;
+}
+
+[data-mark="no"] {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--muted) 35%, var(--bg));
+    color: var(--text);
+}
+
+.key[data-mark="no"] {
+    opacity: 0.45;
+}
+
+.stats {
+    min-height: 1.5em;
+    color: var(--muted);
+    text-align: center;
+}

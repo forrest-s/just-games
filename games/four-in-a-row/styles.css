@@ -1,0 +1,75 @@
+.board {
+    --slot: min(72px, (100vw - 3.5rem) / 7, max(40px, (100dvh - 380px) / 6));
+    display: flex;
+    width: max-content;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 14px;
+    background: light-dark(#2f5fb3, #2c4f94);
+}
+
+.column {
+    display: grid;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation; /* no zooming on a double tap */
+}
+
+.column[aria-disabled="true"] {
+    cursor: default;
+}
+
+.column:focus-visible {
+    outline-color: #ffffff;
+    outline-offset: -2px;
+}
+
+.slot {
+    display: block;
+    width: calc(var(--slot) - 8px);
+    height: calc(var(--slot) - 8px);
+    margin: 4px;
+    border-radius: 50%;
+    background: var(--bg);
+}
+
+.disc {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+/* Yellow discs have a ring, so the sides don't differ by colour alone. */
+.disc[data-player="1"] {
+    background: #d8323f;
+}
+
+.disc[data-player="2"] {
+    background: #ffd23f;
+    box-shadow: inset 0 0 0 calc(var(--slot) * 0.1) #ffd23f, inset 0 0 0 calc(var(--slot) * 0.16) #8f6a00;
+}
+
+.slot.winner {
+    outline: 4px solid #ffffff;
+    outline-offset: -1px;
+}
+
+/* Shows where a disc would land. */
+@media (hover: hover) {
+    .column:hover .slot.next[data-next="1"] { background: color-mix(in srgb, #d8323f 45%, var(--bg)); }
+    .column:hover .slot.next[data-next="2"] { background: color-mix(in srgb, #ffd23f 55%, var(--bg)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .disc.dropped {
+        animation: disc-drop calc(0.1s + var(--fall) * 0.05s) ease-in;
+    }
+}
+
+@keyframes disc-drop {
+    from { translate: 0 calc(var(--fall) * var(--slot) * -1); }
+}
