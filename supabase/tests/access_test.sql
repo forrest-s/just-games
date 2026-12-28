@@ -1,10 +1,13 @@
 -- One player must never be able to read or change another's data.
 begin;
-select plan(26);
+select plan(29);
 
 insert into auth.users (id, email) values
     ('00000000-0000-0000-0000-00000000000a', 'ann@example.test'),
     ('00000000-0000-0000-0000-00000000000b', 'bob@example.test');
+insert into auth.audit_log_entries (id, payload, ip_address) values
+    (gen_random_uuid(), '{"action": "login", "actor_id": "00000000-0000-0000-0000-00000000000a"}', ''),
+    (gen_random_uuid(), '{"action": "login", "actor_id": "00000000-0000-0000-0000-00000000000b"}', '');
 
 -- ---- Ann saves something of every kind ----
 set local role authenticated;
@@ -55,14 +58,23 @@ select throws_ok('select * from saves', '42501', null, 'visitors can''t read sav
 select throws_ok('select my_records()', '42501', null, 'visitors can''t ask for records');
 select throws_ok('select send_results(''[]'')', '42501', null, 'visitors can''t send results');
 select throws_ok('select send_saves(''[]'')', '42501', null, 'visitors can''t send saves');
+select throws_ok('select delete_account()', '42501', null, 'visitors can''t delete an account');
 
 -- ---- Deleting an account ----
+set local role authenticated;
+set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000a", "role": "authenticated"}';
+select delete_account();
+select throws_ok('select current_player()', '23503', null, 'a deleted account can''t come back from an old session');
 reset role;
-delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select is((select count(*) from saves), 1::bigint, 'deleting Ann removes her saves but not Bob''s');
 select is(
     (select count(*) from results) + (select count(*) from record_imports), 0::bigint,
     'deleting Ann removes her results and imports');
+
+select results_eq(
+    $$select payload ->> 'actor_id' from auth.audit_log_entries where payload ->> 'actor_id' like '00000000-0000-0000-0000-00000000000_'$$,
+    array['00000000-0000-0000-0000-00000000000b'],
+    'deleting Ann clears her from the sign-in log, but not Bob');
 
 select * from finish();
 rollback;

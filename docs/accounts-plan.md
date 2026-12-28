@@ -64,7 +64,7 @@ Row Level Security is on for all four tables. A signed-in player can read only r
 
 **Signing out** first sends anything still waiting, then removes only that account's data from the browser. If something can't be sent, it warns before removing it.
 
-**Deleting an account** needs Supabase's secret key, so it runs in one small Edge Function that checks who is asking. Deleting the user removes their rows in every table.
+**Deleting an account** is a database function, `delete_account()`, that can only delete whoever is calling it. Deleting the user removes their rows in every table. It needs no secret key and no separate server code.
 
 Sign-in is hidden when the site is opened straight from a folder, because Google needs a real web address to return to.
 
@@ -111,7 +111,7 @@ Each step works on its own and can go live by itself.
 |---|---|---|
 | **1. Tests** (built) | Automated tests for the records code, run by GitHub Actions on every push | A broken record rule turns the check red |
 | **2. Database** (built) | Tables, access rules and `my_records()`, running on your computer | Tests show one player can't read or change another's data |
-| **3. Sign-in** | Account page, Google sign-in, sign out, delete account, privacy page | You can sign in on the live site and delete the account again |
+| **3. Sign-in** (built, [needs setting up](accounts-setup.md)) | Account page, Google sign-in, sign out, delete account, privacy page | You can sign in on the live site and delete the account again |
 | **4. Records** | Results list, sync, import of guest records | Two devices show the same totals, including after playing offline |
 | **5. Saves and settings** | Revisions, conflicts, periodic saving | A game started on a phone can be finished on a computer |
 
@@ -124,7 +124,7 @@ These need your own accounts, so they're yours to do. Exact instructions come wi
 - **Step 3:** add `https://forrest-s.github.io/just-games/account.html` to Supabase's allowed redirect addresses, plus the `localhost` address used for testing.
 - **Step 3:** read and approve the privacy page, since it's your promise to players.
 
-**Step 3 starts with a small trial:** Google sign-in returning to a plain static page. Supabase's guides mostly show sites with a server, so this gets proved before anything is built on it.
+**Step 3 starts with a small trial:** Google sign-in returning to a plain static page. Supabase's guides mostly show sites with a server, so this was proved first, using a stand-in for Google.
 
 ## Testing
 

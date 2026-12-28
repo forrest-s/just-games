@@ -49,6 +49,7 @@ site-header {
     font-weight: 800;
     letter-spacing: -0.02em;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .site-links {
@@ -58,12 +59,21 @@ site-header {
 
 @media (max-width: 420px) {
     .site-name {
-        font-size: 1.25rem;
+        font-size: 1.05rem;
+    }
+
+    .site-header {
+        gap: 0.5rem;
+        padding-inline: 0.75rem;
+    }
+
+    .site-links {
+        gap: 0.35rem;
     }
 
     .site-links .button-quiet {
-        padding: 0.45rem 0.7rem;
-        font-size: 0.9rem;
+        padding: 0.45rem 0.55rem;
+        font-size: 0.85rem;
     }
 }
 

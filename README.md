@@ -1,6 +1,6 @@
 # Just Games
 
-Free card, dice, board and puzzle games that run in your browser. There's nothing to install, no ads and no sign-up.
+Free card, dice, board and puzzle games that run in your browser. There's nothing to install, no ads and no sign-up needed.
 
 **[Play it here](https://forrest-s.github.io/just-games/)**
 
@@ -57,7 +57,7 @@ The **Appearance** menu at the top of every page changes the theme, card deck an
 
 ## Run it locally
 
-The site is plain HTML, CSS and JavaScript, with no dependencies and no build step. Download or clone it, then open `index.html` in a browser.
+The site is plain HTML, CSS and JavaScript, with no build step. The one library, used only for signing in, is included. Download or clone it, then open `index.html` in a browser.
 
 To run it from a local server instead, which is closer to how it works online:
 
@@ -72,6 +72,7 @@ Then go to <http://localhost:8000>.
 ```
 index.html, home.js, home.css   the home page
 records.*                       the Records page
+account.*, privacy.html         signing in, and what an account stores
 games/<id>/                     one folder for each game
 shared/
   games.js                      the list of games, which the home page is built from
@@ -79,6 +80,8 @@ shared/
   themes.js                     site themes
   appearance.js, header.js      the Appearance menu and site header
   base.css                      styles used on every page
+  backend.js                    accounts, and the only file that knows about Supabase
+  vendor/                       the Supabase browser library, version 2.121.0
   records.js                    best scores, times and wins for every game
   timer.js                      the clock for games that record a time
   puzzle.js                     grid helpers for puzzles
@@ -98,7 +101,7 @@ The records code has automated tests. With [Node](https://nodejs.org) installed,
 node --test
 ```
 
-The database for accounts isn't connected to the site yet, but it can be run and tested on your own computer. With [Docker](https://www.docker.com) running:
+Signing in is hidden until the site is connected to a Supabase project, as described in [Setting up accounts](docs/accounts-setup.md). The database can be run and tested on your own computer. With [Docker](https://www.docker.com) running:
 
 ```sh
 npx supabase@3.8.0 db start

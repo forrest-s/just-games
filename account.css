@@ -1,0 +1,55 @@
+.account,
+.privacy {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+}
+
+.account-card {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 34rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.account-card h2 {
+    margin-top: 0.75rem;
+    font-size: 1.2rem;
+}
+
+.account-card strong {
+    overflow-wrap: anywhere;
+}
+
+.account-message:empty {
+    display: none;
+}
+
+.account-note {
+    color: var(--muted);
+}
+
+.account a,
+.privacy a {
+    color: inherit;
+}
+
+/* The privacy page */
+.privacy {
+    max-width: 44rem;
+}
+
+.privacy h2 {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+}
+
+.privacy ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}

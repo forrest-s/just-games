@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account | Just Games</title>
+    <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="shared/cards/cards.css">
+    <link rel="stylesheet" href="shared/dice/dice.css">
+    <link rel="stylesheet" href="account.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="shared/core.js"></script>
+    <script src="shared/appearance.js"></script>
+    <script src="shared/themes.js"></script>
+    <script src="shared/cards/decks.js"></script>
+    <script src="shared/dice/styles.js"></script>
+    <script src="shared/backend.js" defer></script>
+    <script src="shared/header.js" defer></script>
+    <script src="account.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page account">
+        <h1>Account</h1>
+        <p id="message" class="account-message" role="status">Loading…</p>
+
+        <section id="signed-out" class="account-card" hidden>
+            <p>You don't need an account to play. Every game works without one.</p>
+            <p>Soon, an account will let your records and games follow you between devices.</p>
+            <button type="button" id="sign-in" class="button">Sign in with Google</button>
+            <p class="account-note">See what an account stores on the <a href="privacy.html">Privacy page</a>.</p>
+        </section>
+
+        <section id="signed-in" class="account-card" hidden>
+            <p>Signed in as <strong id="email"></strong></p>
+            <p>Your records and games are still saved only in this browser. Copying them to your account is coming next.</p>
+            <button type="button" id="sign-out" class="button">Sign Out</button>
+            <h2>Delete account</h2>
+            <p>This removes your account and everything stored with it, for good. Records and games saved in this browser stay here.</p>
+            <button type="button" id="delete" class="button-quiet">Delete Account</button>
+            <p class="account-note">See what an account stores on the <a href="privacy.html">Privacy page</a>.</p>
+        </section>
+
+        <button type="button" id="try-again" class="button-quiet" hidden>Try Again</button>
+    </main>
+</body>
+</html>
