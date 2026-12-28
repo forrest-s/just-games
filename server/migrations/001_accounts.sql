@@ -47,7 +47,7 @@ create table results (
     check (
         jsonb_typeof(stats) = 'object'
         and not jsonb_path_exists(stats, 'strict $.* ? (@.type() != "number")')
-        and length(stats::text) < 1000
+        and length(stats::text) < 300
     )
 );
 
@@ -69,15 +69,15 @@ create table record_imports (
     check (
         jsonb_typeof(best) = 'object'
         and not jsonb_path_exists(best, 'strict $.* ? (@.type() != "number")')
-        and length(best::text) < 1000
+        and length(best::text) < 300
     )
 );
 
--- Everything a game has saved, or the player's appearance settings, as the browser keeps it.
+-- Everything a game has saved, or the player's appearance settings, compressed by the browser.
 create table saves (
     player_id uuid not null references players on delete cascade,
     key text not null check (length(key) between 1 and 40), -- a game, or 'appearance'
-    data jsonb not null check (length(data::text) < 1000000),
+    data text not null check (length(data) <= 100000), -- gzip, as base64
     revision integer not null default 1,       -- spots changes made on two devices
     change_id uuid not null,                   -- lets a device recognise its own change
     played_at timestamptz not null,            -- when it was last played, from the device
@@ -135,6 +135,11 @@ begin
             finished_at = greatest(saved.finished_at, excluded.finished_at)
         where saved.game = excluded.game and saved.game in ('2048', 'blackjack');
     end loop;
+
+    -- About 27 games a day for five years. This only stops an account filling the database.
+    if (select count(*) from results as saved where saved.player_id = player) > 50000 then
+        raise exception 'Too many results' using errcode = 'program_limit_exceeded';
+    end if;
 end;
 $$;
 
@@ -166,6 +171,11 @@ begin
     from jsonb_each(records) as games
     cross join jsonb_each(games.value) as levels
     on conflict do nothing;
+
+    -- Each device adds about 25 at most.
+    if (select count(*) from record_imports as saved where saved.player_id = player) > 2000 then
+        raise exception 'Too many imported records' using errcode = 'program_limit_exceeded';
+    end if;
 end;
 $$;
 

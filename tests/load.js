@@ -23,7 +23,8 @@ function createLocalStorage(saved = {}) {
 // scripts to run, and `browser` adds to or replaces what the page can see.
 function openPage({ saved, localStorage = createLocalStorage(saved), files = [], browser = {} } = {}) {
     const page = {
-        URL, URLSearchParams, TextEncoder, AbortSignal, Event, console, crypto, setTimeout, clearTimeout, setInterval, btoa,
+        URL, URLSearchParams, TextEncoder, AbortSignal, Event, console, crypto, setTimeout, clearTimeout, setInterval, atob, btoa,
+        Blob, CompressionStream, DecompressionStream, Response,
         localStorage,
         document: {
             currentScript: { src: 'http://localhost/shared/core.js' }, title: 'Test | Just Games', hidden: false,

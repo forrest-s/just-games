@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { migrate } from '../src/database.ts';
-import { site, startApi } from './helpers.ts';
+import { pack, site, startApi } from './helpers.ts';
 
 let api: Awaited<ReturnType<typeof startApi>>;
 before(async () => { api = await startApi(); });
 after(() => api.stop());
 
 const game = { game: 'pig', level: 'all', won: true, isCounted: true, stats: {}, finishedAt: '2026-01-01T00:00:00Z' };
-const save = { data: { 'pig.game': 1 }, revision: 0, changeId: randomUUID(), playedAt: '2026-01-01T00:00:00Z' };
+const save = { data: pack(1), revision: 0, changeId: randomUUID(), playedAt: '2026-01-01T00:00:00Z' };
 
 describe('signing in', () => {
     test('works, and the token says who the player is', async () => {
@@ -64,19 +64,19 @@ describe('the one-time code', () => {
     test('works once', async () => {
         const body = await start();
         assert.equal((await swap(body)).status, 201);
-        assert.equal((await swap(body)).status, 400);
+        assert.equal((await swap(body)).status, 401);
     });
 
     test('is used up by a wrong secret', async () => {
         const body = await start();
-        assert.equal((await swap({ ...body, secret: 'wrong' })).status, 400);
-        assert.equal((await swap(body)).status, 400);
+        assert.equal((await swap({ ...body, secret: 'wrong' })).status, 401);
+        assert.equal((await swap(body)).status, 401);
     });
 
     test('runs out after a minute', async () => {
         const body = await start();
         await api.pool.query("update sign_in_codes set created_at = now() - interval '61 seconds'");
-        assert.equal((await swap(body)).status, 400);
+        assert.equal((await swap(body)).status, 401);
     });
 });
 
@@ -137,12 +137,12 @@ describe('players', () => {
 
         // The same IDs and names belong to each player separately.
         await eve.send('POST', '/results', [{ ...game, id, won: false }]);
-        await eve.send('PUT', '/saves/pig', { ...save, data: { 'pig.game': 2 } });
+        await eve.send('PUT', '/saves/pig', { ...save, data: pack(2) });
         await eve.send('DELETE', '/records');
         await eve.send('DELETE', '/me');
         const { pig, golf } = (await ann.send('GET', '/records')).body;
         assert.deepEqual([pig.all.won, golf.all.played], [1, 1]);
-        assert.deepEqual((await ann.send('GET', '/saves')).body[0].data, { 'pig.game': 1 });
+        assert.deepEqual((await ann.send('GET', '/saves')).body[0].data, pack(1));
     });
 
     test('leave nothing behind when they delete their account', async () => {
@@ -181,4 +181,58 @@ test('one address can only ask so often', async () => {
     for (let i = 0; i < 4; i++) statuses.push((await busy.sendAs()('GET', '/me')).status);
     await busy.stop();
     assert.deepEqual(statuses, [401, 401, 401, 429]);
+});
+
+test('wrong tokens and codes run out, but playing does not', async () => {
+    const strict = await startApi({ wrongTokens: 3 });
+    const { send } = await strict.signIn('ann@example.test');
+    for (let i = 0; i < 10; i++) assert.equal((await send('GET', '/records')).status, 200);
+    const guess = strict.sendAs('made-up');
+    const statuses = [
+        await guess('GET', '/me'),
+        await guess('DELETE', '/auth/session'),
+        await guess('POST', '/auth/session', { code: 'made-up', secret: 'made-up' }),
+        await guess('GET', '/me')
+    ].map(answer => answer.status);
+    const after = await send('GET', '/me');
+    await strict.stop();
+    assert.deepEqual(statuses, [401, 401, 401, 429]);
+    assert.equal(after.status, 429); // the whole address waits
+});
+
+test('leaving a page before an answer arrives is not a wrong token', async () => {
+    const strict = await startApi({ wrongTokens: 3 });
+    const { send, token } = await strict.signIn('ann@example.test');
+    for (let i = 0; i < 10; i++) {
+        const leaving = new AbortController();
+        const request = fetch(`${strict.url}/records`, { headers: { Authorization: `Bearer ${token}` }, signal: leaving.signal });
+        setTimeout(() => leaving.abort(), i % 4);
+        await request.catch(() => {});
+    }
+    const { status } = await send('GET', '/records');
+    await strict.stop();
+    assert.equal(status, 200);
+});
+
+test('an account can only send and fetch so much in a day', async () => {
+    const small = await startApi({ dailyBytes: 200_000 });
+    const ann = await small.signIn('ann@example.test');
+    const bob = await small.signIn('bob@example.test');
+    const put = () => ann.send('PUT', '/saves/pig', { ...save, data: 'A'.repeat(80_000) });
+    assert.equal((await put()).status, 200);
+    const fetched = [];
+    for (let i = 0; i < 3; i++) fetched.push((await ann.send('GET', '/saves')).status);
+    const sent = (await put()).status;
+    const others = (await bob.send('GET', '/saves')).status;
+    await small.stop();
+    assert.deepEqual([fetched, sent, others], [[200, 200, 429], 429, 200]);
+});
+
+test('an account keeps its 20 latest sessions', async () => {
+    const first = await api.signIn('many@example.test');
+    await api.pool.query("update sessions set last_used_at = now() - interval '1 hour' where player_id = $1", [first.player.id]);
+    let latest = first;
+    for (let i = 0; i < 20; i++) latest = await api.signIn('many@example.test');
+    assert.equal((await first.send('GET', '/me')).status, 401);
+    assert.equal((await latest.send('GET', '/me')).status, 200);
 });

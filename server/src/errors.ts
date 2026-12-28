@@ -12,12 +12,14 @@ export class HttpError extends Error {
     }
 }
 
-function describe(error: unknown): HttpError {
+export function describe(error: unknown): HttpError {
     if (error instanceof HttpError) return error;
     if (error instanceof ZodError) return new HttpError(400, 'Something in the request is not valid');
     if (error instanceof DatabaseError) {
         // The account was deleted while the request was on its way.
         if (error.code === '23503') return new HttpError(401, 'Not signed in');
+        // One of the limits on what an account can store.
+        if (error.code === '54000') return new HttpError(413, 'This account is full');
         // Values the database can't store, or that break one of its rules.
         if (/^(22|23514)/.test(error.code ?? '')) return new HttpError(400, 'Something in the request is not valid');
     }

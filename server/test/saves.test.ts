@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, beforeEach, test } from 'node:test';
-import { type Send, startApi } from './helpers.ts';
+import { pack, type Send, startApi, unpack } from './helpers.ts';
 
 let api: Awaited<ReturnType<typeof startApi>>;
 let send: Send;
@@ -12,14 +12,14 @@ after(() => api.stop());
 beforeEach(async () => { ({ send } = await api.signIn(`player-${players++}@example.test`)); });
 
 const change = (value: unknown, revision: number) =>
-    ({ data: { 'golf.game': value }, revision, changeId: randomUUID(), playedAt: '2026-01-01T00:00:00.000Z' });
+    ({ data: pack(value), revision, changeId: randomUUID(), playedAt: '2026-01-01T00:00:00.000Z' });
 const put = (body: object, key = 'golf') => send('PUT', `/saves/${key}`, body);
 
 test('each change gets the next revision', async () => {
     assert.deepEqual((await put(change('first', 0))).body, { revision: 1 });
     assert.deepEqual((await put(change('second', 1))).body, { revision: 2 });
     const [{ changeId, ...saved }] = (await send('GET', '/saves')).body;
-    assert.deepEqual(saved, { key: 'golf', data: { 'golf.game': 'second' }, revision: 2, playedAt: '2026-01-01T00:00:00.000Z' });
+    assert.deepEqual(saved, { key: 'golf', data: pack('second'), revision: 2, playedAt: '2026-01-01T00:00:00.000Z' });
 });
 
 test('a change made from an old revision is turned down', async () => {
@@ -27,7 +27,7 @@ test('a change made from an old revision is turned down', async () => {
     await put(change('phone', 1));
     assert.equal((await put(change('laptop', 1))).status, 409);
     assert.equal((await put(change('new device', 0))).status, 409);
-    assert.equal((await send('GET', '/saves')).body[0].data['golf.game'], 'phone');
+    assert.equal(unpack((await send('GET', '/saves')).body[0].data), 'phone');
 });
 
 test('two devices saving at the same moment: one gets in', async () => {
@@ -58,12 +58,28 @@ test('a time in the future becomes now', async () => {
 });
 
 test('large games fit, but there are limits', async () => {
-    assert.equal((await put(change('x'.repeat(900_000), 0))).status, 200);
-    assert.equal((await put(change('x'.repeat(1_100_000), 1))).status, 413);
+    assert.equal((await put(change('x'.repeat(70_000), 0))).status, 200);
+    assert.equal((await put(change('x'.repeat(80_000), 1))).status, 400);
+    assert.equal((await put(change('x'.repeat(300_000), 1))).status, 413);
+    assert.equal((await put({ ...change(1, 1), data: 'not base64!' })).status, 400);
     assert.equal((await put(change(1, 0), 'Not_A_Key')).status, 400);
-    assert.equal((await put({ data: {} })).status, 400);
+    assert.equal((await put({ data: pack({}) })).status, 400);
+});
+
+test('an account can only have so many saves', async () => {
+    await put(change(1, 0));
     await api.pool.query(`insert into saves select id, 'extra-' || n, '{}', 1, id, now()
-        from players, generate_series(1, 99) as n where email = $1`, [`player-${players - 1}@example.test`]);
-    assert.equal((await put(change(1, 0), 'one-more')).status, 400);
+        from players, generate_series(1, 39) as n where email = $1`, [`player-${players - 1}@example.test`]);
+    assert.equal((await put(change(1, 0), 'one-more')).status, 413);
     assert.equal((await put(change('still works', 1))).status, 200);
+});
+
+test('and only so much in them', async () => {
+    const large = 'x'.repeat(70_000);
+    const statuses = [];
+    for (let i = 0; i < 7; i++) statuses.push((await put(change(large, 0), `large-${i}`)).status);
+    assert.equal(statuses[0], 200);
+    assert.equal(statuses.at(-1), 413);
+    assert.equal((await put(change('smaller', 1), 'large-0')).status, 200);
+    assert.equal((await put(change('old', 1), 'large-0')).status, 409); // still told apart from being full
 });

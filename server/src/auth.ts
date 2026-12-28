@@ -132,10 +132,15 @@ export function authRoutes(config: Config, pool: Pool): Router {
             returning player_id, challenge, created_at > now() - interval '1 minute' as is_fresh`, [hash(code)]);
         const found = rows[0];
         if (!found?.is_fresh || found.challenge !== hash(secret).toString('base64url')) {
-            throw new HttpError(400, 'That sign-in has expired');
+            throw new HttpError(401, 'That sign-in has expired');
         }
         const token = randomText();
         await pool.query('insert into sessions (token_hash, player_id) values ($1, $2)', [hash(token), found.player_id]);
+        // Only the 20 used most recently are kept, so signing in can't be used to fill the database.
+        await pool.query(`
+            delete from sessions where player_id = $1 and token_hash not in (
+                select token_hash from sessions where player_id = $1 order by last_used_at desc limit 20
+            )`, [found.player_id]);
         // A good moment to clear out ones that no longer work.
         await pool.query("delete from sessions where last_used_at < now() - interval '90 days'");
         await pool.query("delete from sign_in_codes where created_at < now() - interval '1 minute'");
@@ -144,9 +149,8 @@ export function authRoutes(config: Config, pool: Pool): Router {
     });
 
     // Signs out this browser. Others stay signed in.
-    router.delete('/session', async (request, response) => {
-        const token = tokenOf(request);
-        if (token) await pool.query('delete from sessions where token_hash = $1', [hash(token)]);
+    router.delete('/session', requirePlayer(pool), async (request, response) => {
+        await pool.query('delete from sessions where token_hash = $1', [hash(tokenOf(request)!)]);
         response.sendStatus(204);
     });
 

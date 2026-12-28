@@ -5,12 +5,15 @@ import { z } from 'zod';
 import { playerOf } from './auth.ts';
 import { HttpError } from './errors.ts';
 
-const MOST_SAVES = 100; // the site uses about 20, so this only stops misuse
+// Limits for each account, well above what the site uses. They only stop misuse.
+const MOST_SAVES = 40; // the site has about 20
+const LARGEST_SAVE = 100_000; // letters. Even 3,000 moves of Spider take about 25,000
+const MOST_DATA = 500_000; // in all of an account's saves together
 
 const key = z.string().regex(/^[a-z0-9-]{1,40}$/);
 
 const save = z.object({
-    data: z.record(z.string().max(100), z.unknown()),
+    data: z.base64().min(1).max(LARGEST_SAVE), // compressed by the browser
     revision: z.number().int().min(0).max(2_000_000_000), // the one this device last saw, or 0 for none
     changeId: z.uuid(),
     playedAt: z.iso.datetime()
@@ -44,8 +47,10 @@ export function saveRoutes(pool: Pool): Router {
         const { rows } = await pool.query(`
             insert into saves (player_id, key, data, change_id, played_at)
             select $1, $2, $3, $5, least($6::timestamptz, now())
-            where exists (select from saves where player_id = $1 and key = $2)
-                or (select count(*) from saves where player_id = $1) < $7
+            where (
+                select count(*) < $7 and coalesce(sum(length(data)), 0) + length($3) <= $8
+                from saves where player_id = $1 and key <> $2
+            )
             on conflict (player_id, key) do update set
                 data = excluded.data,
                 change_id = excluded.change_id,
@@ -53,13 +58,15 @@ export function saveRoutes(pool: Pool): Router {
                 revision = saves.revision + 1
             where saves.revision = $4
             returning revision`,
-            [id, name, JSON.stringify(data), revision, changeId, playedAt, MOST_SAVES]);
+            [id, name, data, revision, changeId, playedAt, MOST_SAVES, MOST_DATA]);
         if (rows[0]) return response.json({ revision: rows[0].revision });
 
         const existing = await pool.query('select revision, change_id from saves where player_id = $1 and key = $2', [id, name]);
-        if (!existing.rows[0]) throw new HttpError(400, 'Too many saves');
+        const latest = existing.rows[0];
         // The same change sent again, because the first answer never arrived.
-        if (existing.rows[0].change_id === changeId) return response.json({ revision: existing.rows[0].revision });
+        if (latest?.change_id === changeId) return response.json({ revision: latest.revision });
+        // Turned down although it was up to date, so it must be one of the limits.
+        if (!latest || latest.revision === revision) throw new HttpError(413, 'This account is full');
         throw new HttpError(409, 'Saved on another device since');
     });
 

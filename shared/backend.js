@@ -35,6 +35,17 @@ JG.backend = (() => {
     const encode = bytes => btoa(String.fromCharCode(...bytes))
         .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 
+    // Saves hold every move for undo, so they shrink about 40 times when compressed.
+    const through = (data, stream) => new Response(new Blob([data]).stream().pipeThrough(stream));
+
+    async function compress(value) {
+        const bytes = new Uint8Array(await through(JSON.stringify(value), new CompressionStream('gzip')).arrayBuffer());
+        return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+    }
+
+    const expand = text =>
+        through(Uint8Array.from(atob(text), letter => letter.charCodeAt(0)), new DecompressionStream('gzip')).json();
+
     return {
         // Google needs a web address to come back to, so this is off when opened as a file.
         isAvailable: url !== '' && location.protocol.startsWith('http'),
@@ -72,10 +83,11 @@ JG.backend = (() => {
         importRecords: batch => call('POST', '/record-imports', batch),
 
         // `known` is the revision this browser has of each save, by key.
-        getSaves(known) {
+        async getSaves(known) {
             const list = Object.entries(known).map(([key, revision]) => `${key}:${revision}`).join(',');
-            return call('GET', `/saves?known=${encodeURIComponent(list)}`);
+            const saves = await call('GET', `/saves?known=${encodeURIComponent(list)}`);
+            return Promise.all(saves.map(async save => ({ ...save, data: await expand(save.data) })));
         },
-        sendSave: (key, save) => call('PUT', `/saves/${key}`, save)
+        sendSave: async (key, save) => call('PUT', `/saves/${key}`, { ...save, data: await compress(save.data) })
     };
 })();

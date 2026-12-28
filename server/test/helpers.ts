@@ -8,10 +8,14 @@ import { connect, migrate } from '../src/database.ts';
 const databaseUrl = process.env.TEST_DATABASE_URL ?? 'postgresql://just_games:local-only@localhost:5433/just_games';
 export const site = 'http://site.test/just-games/';
 
+// What the browser sends as a save. The API doesn't look inside, so it needn't be compressed.
+export const pack = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64');
+export const unpack = (data: string) => JSON.parse(Buffer.from(data, 'base64').toString());
+
 export type Answer = { status: number; body: any; headers: Headers };
 export type Send = (method: string, path: string, body?: unknown) => Promise<Answer>;
 
-export async function startApi({ requestsPerMinute = 100_000 } = {}) {
+export async function startApi({ requestsPerMinute = 100_000, wrongTokens = 100_000, dailyBytes = Infinity } = {}) {
     const name = `test_${randomUUID().replaceAll('-', '')}`;
     const admin = connect(databaseUrl);
     await admin.query(`create database ${name}`);
@@ -31,7 +35,7 @@ export async function startApi({ requestsPerMinute = 100_000 } = {}) {
     const { port } = probe.address() as AddressInfo;
     await new Promise(resolve => probe.close(resolve));
     config.API_URL = `http://127.0.0.1:${port}`;
-    const server = createApp(config, pool, requestsPerMinute).listen(port, '127.0.0.1');
+    const server = createApp(config, pool, { requestsPerMinute, wrongTokens, dailyBytes }).listen(port, '127.0.0.1');
     await new Promise(resolve => server.once('listening', resolve));
 
     async function stop() {

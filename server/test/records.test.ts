@@ -165,6 +165,22 @@ describe('what the API accepts', () => {
     });
 });
 
+test('an account can only store so much, and what it has still works', async () => {
+    const { send, player } = await api.signIn('greedy@example.test');
+    await api.pool.query(`insert into results select $1, gen_random_uuid(), 'pig', 'all', true, true, '{}', now()
+        from generate_series(1, 49999)`, [player.id]);
+    const last = { id: idFor(1), game: 'pig', level: 'all', won: true, isCounted: true, stats: {}, finishedAt: day(1) };
+    assert.equal((await send('POST', '/results', [last])).status, 204);
+    assert.equal((await send('POST', '/results', [last])).status, 204); // a resend adds nothing
+    assert.equal((await send('POST', '/results', [{ ...last, id: idFor(2) }])).status, 413);
+    assert.equal((await send('GET', '/records')).body.pig.all.played, 50000);
+
+    const levels = (count: number) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`level${i}`, { played: 1 }]));
+    const bring = (count: number) => send('POST', '/record-imports', { id: randomUUID(), takenAt: day(1), records: { golf: levels(count) } });
+    assert.equal((await bring(2000)).status, 204);
+    assert.equal((await bring(1)).status, 413);
+});
+
 // The site works out records for guests, and the database does for accounts. They must agree.
 test("the totals match the site's own, over random games", async () => {
     const { openPage, copy } = createRequire(import.meta.url)('../../tests/load.js');
