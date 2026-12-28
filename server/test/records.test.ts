@@ -206,7 +206,7 @@ test("the totals match the site's own, over random games", async () => {
             }
             const id = ids[random(ids.length)]!;
             const rules = records.games[id];
-            const levels = Object.keys(rules.levels ?? { all: '' });
+            const levels = Object.keys(rules.levels ?? { all: '' }).filter(level => level !== 'online');
             const level = levels[random(levels.length)]!;
             const values = Object.fromEntries((rules.best ?? []).filter(() => random(4)).map((name: string) => [name, random(1000)]));
             const won = !rules.counts ? undefined : random(8) ? random(3) > 0 : null;

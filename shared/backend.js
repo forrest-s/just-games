@@ -13,8 +13,8 @@ JG.backend = (() => {
         }
     }
 
-    async function call(method, path, body) {
-        const token = JG.account.read()?.token;
+    async function call(method, path, body, { isGuest = false } = {}) {
+        const token = isGuest ? undefined : JG.account.read()?.token;
         const response = await fetch(url + path, {
             method,
             headers: {
@@ -45,6 +45,16 @@ JG.backend = (() => {
 
     const expand = text =>
         through(Uint8Array.from(atob(text), letter => letter.charCodeAt(0)), new DecompressionStream('gzip')).json();
+
+    // Asks as the signed-in player, or as a guest if there isn't one or their session has ended.
+    async function callAsAnyone(method, path) {
+        try {
+            return await call(method, path, undefined, { isGuest: Boolean(JG.account.read()?.isExpired) });
+        } catch (error) {
+            if (error.status !== 401) throw error;
+            return call(method, path, undefined, { isGuest: true });
+        }
+    }
 
     return {
         // Google needs a web address to come back to, so this is off when opened as a file.
@@ -82,6 +92,12 @@ JG.backend = (() => {
         clearRecords: () => call('DELETE', '/records'),
         sendResults: results => call('POST', '/results', results),
         importRecords: batch => call('POST', '/record-imports', batch),
+
+        // Online games. Creating one returns { code, token }, and joining one { token }.
+        onlineUrl: `${url.replace(/^http/, 'ws')}/online`,
+        createGame: () => callAsAnyone('POST', '/online/games'),
+        findInvite: code => call('GET', `/online/games/${encodeURIComponent(code)}`, undefined, { isGuest: true }),
+        joinGame: code => callAsAnyone('POST', `/online/games/${encodeURIComponent(code)}/join`),
 
         // `known` is the revision this browser has of each save, by key.
         async getSaves(known) {

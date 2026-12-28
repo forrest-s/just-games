@@ -15,7 +15,12 @@ export const unpack = (data: string) => JSON.parse(Buffer.from(data, 'base64').t
 export type Answer = { status: number; body: any; headers: Headers };
 export type Send = (method: string, path: string, body?: unknown) => Promise<Answer>;
 
-export async function startApi({ requestsPerMinute = 100_000, wrongTokens = 100_000, dailyBytes = Infinity } = {}) {
+const NO_LIMITS = {
+    requestsPerMinute: 100_000, wrongTokens: 100_000, dailyBytes: Infinity, gamesPerHour: Infinity,
+    connections: Infinity, connectionsPerMinute: Infinity, allConnections: Infinity
+};
+
+export async function startApi(limits: Partial<typeof NO_LIMITS> = {}) {
     const name = `test_${randomUUID().replaceAll('-', '')}`;
     const admin = connect(databaseUrl);
     await admin.query(`create database ${name}`);
@@ -35,8 +40,18 @@ export async function startApi({ requestsPerMinute = 100_000, wrongTokens = 100_
     const { port } = probe.address() as AddressInfo;
     await new Promise(resolve => probe.close(resolve));
     config.API_URL = `http://127.0.0.1:${port}`;
-    const server = createApp(config, pool, { requestsPerMinute, wrongTokens, dailyBytes }).listen(port, '127.0.0.1');
+    const start = () => createApp(config, pool, { ...NO_LIMITS, ...limits }).listen(port, '127.0.0.1');
+    let server = start();
     await new Promise(resolve => server.once('listening', resolve));
+
+    // As when the API is updated.
+    async function restart() {
+        const closed = new Promise(resolve => server.close(resolve));
+        server.closeAllConnections();
+        await closed;
+        server = start();
+        await new Promise(resolve => server.once('listening', resolve));
+    }
 
     async function stop() {
         server.closeAllConnections();
@@ -84,5 +99,5 @@ export async function startApi({ requestsPerMinute = 100_000, wrongTokens = 100_
         return { ...body, send: sendAs(body.token) } as { token: string; player: { id: string; email: string; name: string | null }; send: Send };
     }
 
-    return { pool, url: config.API_URL, sendAs, visitGoogle, makeSecret, signIn, stop };
+    return { pool, url: config.API_URL, sendAs, visitGoogle, makeSecret, signIn, restart, stop };
 }

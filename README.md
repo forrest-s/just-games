@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/forrest-s/just-games/actions/workflows/tests.yml/badge.svg)](https://github.com/forrest-s/just-games/actions/workflows/tests.yml)
 
-17 card, dice, board and puzzle games that run in your browser. There are no ads and no sign-up is needed. If you do sign in, your games and records follow you between devices.
+Card, dice, board and puzzle games that run in your browser. There are no ads and no sign-up is needed. You can also invite a friend to play Four in a Row online. If you do sign in, your games and records follow you between devices.
 
 **[Play it here](https://forrest-s.github.io/just-games/)**
 
@@ -13,7 +13,7 @@
 | Part | Built with |
 |---|---|
 | Site | HTML, CSS and JavaScript, with no framework, libraries or build step |
-| API | Node, TypeScript and Express |
+| API | Node, TypeScript and Express, with WebSockets for online play |
 | Database | PostgreSQL, with hand-written SQL |
 | Sign-in | Google, through OpenID Connect |
 | Hosting | GitHub Pages for the site, a Linux server for the API, and Neon for the database |
@@ -22,7 +22,7 @@
 ```mermaid
 flowchart LR
     B["Browser<br/>games and saves"] -- loads the site --> P["GitHub Pages"]
-    B -- "syncs, if signed in" --> C["Caddy<br/>HTTPS"]
+    B -- "syncs, if signed in<br/>online moves" --> C["Caddy<br/>HTTPS"]
     subgraph VM["Linux server"]
         C --> A["API<br/>Node and Express"]
     end
@@ -35,6 +35,7 @@ flowchart LR
 - **The browser comes first.** Games save on the device and sync in the background, so they never wait for the server and still work when it's down.
 - **Nothing is counted twice.** Each game gets a random ID when it starts. The server stores finished games, not totals, and works records and streaks out from them in [SQL](server/migrations/001_accounts.sql). A result sent again after a lost connection changes nothing.
 - **Devices don't overwrite each other.** Every save has a revision number, and a change based on an old one is turned down. The copy played most recently wins, but a game being played asks first.
+- **The server runs online games.** The browser only asks to make a move. The server locks the game, checks the move and saves it before telling both players. It always sends the whole game, so a browser that lost its connection only has to ask again. A move sent twice is only played once.
 - **No passwords to protect.** Signing in uses Google, with PKCE between the site and the API and between the API and Google. The database only holds hashes of session tokens.
 - **One account can't use up the server.** There are limits on what each account can store and send, and saves are compressed in the browser, which makes them about 40 times smaller.
 - **No framework.** Each page only needs a few scripts, and the site opens straight from a folder. The cost is writing things a framework would provide, such as redrawing the board.
@@ -69,7 +70,7 @@ You can play all of these against the computer, or with 2 to 4 people sharing a 
 
 | Game | Players | About |
 |---|---|---|
-| Four in a Row | 1 or 2 | Line up four discs, against a friend or a computer with three levels |
+| Four in a Row | 1 or 2 | Line up four discs, against a computer with three levels or a friend, on the same screen or online |
 
 ### Puzzles
 
@@ -141,7 +142,8 @@ shared/
   themes.js                     site themes
   appearance.js, header.js      the Appearance menu and site header
   base.css                      styles used on every page
-  backend.js                    the only file that calls the API
+  backend.js                    every request to the API
+  online.js                     the live connection for online games
   sync.js                       keeps records and games the same on every device
   records.js                    best scores, times and wins for every game
   timer.js                      the clock for games that record a time
@@ -163,7 +165,7 @@ npm run check                   # types
 npm test                        # the API, which needs `npm run db` first
 ```
 
-The API's tests use a real database. They also run the site's own syncing code as several devices sharing one account, including when connections drop. GitHub Actions runs everything on every push.
+The API's tests use a real database. They also run the site's own code as several devices sharing one account, and as two people playing online, including when connections drop. GitHub Actions runs everything on every push.
 
 ## Adding to it
 
@@ -188,6 +190,6 @@ The comments at the top of each shared file explain its options.
 
 ## Plans
 
-- Online Four in a Row, with the server checking every move
+- More online games
 - Leaderboards, once the server can check scores
 - More games

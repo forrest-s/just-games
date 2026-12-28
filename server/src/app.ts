@@ -1,33 +1,15 @@
-import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { createServer, type Server } from 'node:http';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { authRoutes, playerOf, requirePlayer } from './auth.ts';
 import type { Config } from './config.ts';
 import { describe, handleErrors, HttpError } from './errors.ts';
+import { addressKey, createTally, LIMITS } from './limits.ts';
+import { createOnline } from './online.ts';
 import { recordRoutes } from './records.ts';
 import { saveRoutes } from './saves.ts';
-
-// The first two are for each internet address. Wrong tokens are limited more tightly, since each
-// one has to be looked up, which keeps the database awake. The last is what each account may send
-// and fetch in a day, because both hosts only allow so much. An hour of playing takes about 1 MB.
-const LIMITS = { requestsPerMinute: 200, wrongTokens: 30, dailyBytes: 20_000_000 };
-
-// Adds up something for each address or account, starting again every `period` ms.
-function createTally(period: number) {
-    const totals = new Map<string, number>();
-    let startedAt = Date.now();
-    return {
-        get(name: string): number {
-            if (Date.now() - startedAt >= period) {
-                totals.clear();
-                startedAt = Date.now();
-            }
-            return totals.get(name) ?? 0;
-        },
-        add(name: string, amount: number) { totals.set(name, (totals.get(name) ?? 0) + amount); }
-    };
-}
 
 // 2 to 20 letters and numbers, with single spaces, dots, dashes or underscores between them.
 // No @, so it can't be an email address.
@@ -36,9 +18,9 @@ const newName = z.object({
         .pipe(z.string().min(2).max(20).regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*([ ._-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*$/u))
 });
 
-const addressOf = (request: Request) => ipKeyGenerator(request.ip ?? '');
+const addressOf = (request: Request) => addressKey(request.ip);
 
-export function createApp(config: Config, pool: Pool, limits = LIMITS): Express {
+export function createApp(config: Config, pool: Pool, limits = LIMITS): Server {
     const app = express();
     const siteOrigin = new URL(config.SITE_URL).origin;
     app.disable('x-powered-by');
@@ -75,6 +57,10 @@ export function createApp(config: Config, pool: Pool, limits = LIMITS): Express 
 
     app.use('/auth', express.json({ limit: '10kb' }), authRoutes(config, pool));
 
+    // Guests can play online too.
+    const online = createOnline(config, pool, limits, wrongTokens);
+    app.use('/online', online.router);
+
     // Everything below needs a signed-in player. Checked before reading the body, which can be big.
     const bytes = createTally(24 * 60 * 60_000);
     app.use(requirePlayer(pool), (_request, response, next) => {
@@ -110,9 +96,19 @@ export function createApp(config: Config, pool: Pool, limits = LIMITS): Express 
 
     app.use(() => { throw new HttpError(404, 'Not found'); });
     app.use((error: unknown, request: Request, _response: Response, next: NextFunction) => {
-        if (describe(error).status === 401) wrongTokens.add(addressOf(request), 1);
+        // 401 is a wrong token, and 410 a link to a game that isn't there.
+        if ([401, 410].includes(describe(error).status)) wrongTokens.add(addressOf(request), 1);
         next(error);
     });
     app.use(handleErrors);
-    return app;
+
+    const server = createServer(app);
+    online.listen(server);
+    // Open games would keep the server from closing.
+    const close = server.close.bind(server);
+    server.close = callback => {
+        online.stop();
+        return close(callback);
+    };
+    return server;
 }

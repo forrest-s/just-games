@@ -32,7 +32,7 @@ JG.records = {
         pig: { counts: 'all', streak: true },
         'shut-the-box': { best: ['lowScore'] },
         'ship-captain-crew': { counts: 'all', streak: true },
-        'four-in-a-row': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, counts: 'all', streak: true },
+        'four-in-a-row': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', online: 'Online' }, counts: 'all', streak: true },
         sudoku: { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, best: ['time'], counts: 'wins' },
         minesweeper: {
             levels: { beginner: 'Beginner', intermediate: 'Intermediate', expert: 'Expert' },

@@ -9,10 +9,13 @@ const name = z.string().min(1).max(40);
 const count = z.number().int().min(0).max(1_000_000_000).default(0);
 const numbers = z.record(name, z.number());
 
+// Only the server adds these, when an online game ends.
+const notOnline = (level: string) => level !== 'online';
+
 const results = z.array(z.object({
     id: z.uuid(),
     game: name,
-    level: name,
+    level: name.refine(notOnline),
     won: z.boolean().nullable(),
     isCounted: z.boolean(),
     stats: numbers,
@@ -22,7 +25,7 @@ const results = z.array(z.object({
 const guestRecords = z.object({
     id: z.uuid(),
     takenAt: z.iso.datetime(),
-    records: z.record(name, z.record(name, z.object({
+    records: z.record(name, z.record(name.refine(notOnline), z.object({
         played: count,
         won: count,
         streak: count,

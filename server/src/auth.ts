@@ -17,8 +17,8 @@ import { HttpError } from './errors.ts';
 const COOKIE = 'just_games_sign_in';
 const SIGN_IN_TIME = 10 * 60 * 1000; // ms to finish on Google's page
 
-const hash = (text: string) => createHash('sha256').update(text).digest();
-const randomText = () => randomBytes(32).toString('base64url');
+export const hash = (text: string) => createHash('sha256').update(text).digest();
+export const randomText = () => randomBytes(32).toString('base64url');
 
 export type Player = { id: string; email: string; name: string | null };
 
@@ -27,10 +27,10 @@ export const playerOf = (response: Response): Player => response.locals.player a
 
 const tokenOf = (request: Request) => /^Bearer (.+)$/.exec(request.get('authorization') ?? '')?.[1];
 
-// Turns away anyone who isn't signed in.
-export const requirePlayer = (pool: Pool) => async (request: Request, response: Response, next: NextFunction) => {
+// Who a request is from, or null for a guest. Throws if it has a token that doesn't work.
+export async function findPlayer(pool: Pool, request: Request): Promise<Player | null> {
     const token = tokenOf(request);
-    if (!token) throw new HttpError(401, 'Not signed in');
+    if (!token) return null;
     const { rows } = await pool.query(`
         select players.id, players.email, players.name, last_used_at < now() - interval '1 day' as is_old
         from sessions join players on players.id = player_id
@@ -38,7 +38,14 @@ export const requirePlayer = (pool: Pool) => async (request: Request, response: 
     const player = rows[0];
     if (!player) throw new HttpError(401, 'Not signed in');
     if (player.is_old) await pool.query('update sessions set last_used_at = now() where token_hash = $1', [hash(token)]);
-    response.locals.player = { id: player.id, email: player.email, name: player.name } satisfies Player;
+    return { id: player.id, email: player.email, name: player.name };
+}
+
+// Turns away anyone who isn't signed in.
+export const requirePlayer = (pool: Pool) => async (request: Request, response: Response, next: NextFunction) => {
+    const player = await findPlayer(pool, request);
+    if (!player) throw new HttpError(401, 'Not signed in');
+    response.locals.player = player;
     next();
 };
 

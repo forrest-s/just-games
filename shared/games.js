@@ -112,7 +112,7 @@ JG.games = [
     {
         id: 'four-in-a-row',
         name: 'Four in a Row',
-        description: 'Line up four discs before the computer does, or play a friend.',
+        description: 'Line up four discs before the computer does, or play a friend here or online.',
         category: 'board',
         ready: true,
         icon: '🔴🟡'
