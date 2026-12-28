@@ -27,6 +27,7 @@
     winDialog.addEventListener('close', resetGame); // also covers the Escape key
 
     function startGame() {
+        JG.records.start('memory');
         setUp(Number(playerSelect.value), JG.cards.shuffle(JG.cards.createDeck({ jokers: 2 })));
 
         setMoves(0);

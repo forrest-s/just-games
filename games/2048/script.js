@@ -28,6 +28,7 @@
 
     let grid = []; // a tile { value, element } or null for each cell
     let score = 0;
+    let save = () => {}; // until the saved game has been opened
     let history = []; // { values, score } before each move
 
     for (let i = 0; i < SIZE * SIZE; i++) {
@@ -63,6 +64,7 @@
     }
 
     function newGame() {
+        JG.records.start('2048');
         history = [];
         load({ values: [], score: 0 });
         addRandomTile();
@@ -150,7 +152,7 @@
             `Row ${i + 1}: ${line.map(cell => grid[cell]?.value ?? 'empty').join(', ')}`).join('. ')}`);
         message.textContent = canMove() ? '' : 'No moves left. Undo or start a new game.';
 
-        JG.storage.set('2048.game', { values: values(), score });
+        save(); // straight away, as a game can go on for days
     }
 
     // ---- Controls ----
@@ -187,7 +189,12 @@
     JG.onNewGame(document.getElementById('new-game'), () => score > 0 && canMove(), newGame);
     undoButton.addEventListener('click', undo);
 
-    const saved = JG.storage.get('2048.game');
-    if (saved?.values?.length === SIZE * SIZE && saved.values.some(Boolean)) load(saved);
-    else newGame();
+    save = JG.storage.keepGame('2048.game', {
+        open(saved) {
+            if (saved.values?.length !== SIZE * SIZE || !saved.values.some(Boolean)) throw new Error('Not a saved game');
+            load(saved);
+        },
+        newGame,
+        getState: () => ({ values: values(), score })
+    });
 })();

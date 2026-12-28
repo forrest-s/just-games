@@ -54,6 +54,12 @@
         JG.storage.set('blackjack.chips', chips);
     }
 
+    // A run lasts until the chips are gone. Its ID goes with the chips to other devices.
+    function startRun() {
+        JG.records.start('blackjack');
+        JG.storage.set('blackjack.run', JG.records.runs.blackjack);
+    }
+
     // ---- Saving ----
 
     // Chips are saved as they change, so only a hand being played is kept here.
@@ -281,11 +287,13 @@
     buttons.double.addEventListener('click', double);
     buttons.split.addEventListener('click', split);
     buttons.restart.addEventListener('click', () => {
+        startRun();
         setChips(START_CHIPS);
         message.textContent = 'Here are some more chips. Good luck!';
         render();
     });
     betSelect.addEventListener('change', () => JG.storage.set('blackjack.bet', Number(betSelect.value)));
 
+    if (JG.storage.get('blackjack.run') === null) startRun();
     JG.storage.keepGame('blackjack.game', { open: openGame, newGame: showStart, getState });
 })();

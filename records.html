@@ -15,9 +15,10 @@
     <script src="shared/cards/decks.js"></script>
     <script src="shared/dice/styles.js"></script>
     <script src="shared/backend.js" defer></script>
-    <script src="shared/header.js" defer></script>
     <script src="shared/timer.js" defer></script>
     <script src="shared/records.js" defer></script>
+    <script src="shared/sync.js" defer></script>
+    <script src="shared/header.js" defer></script>
     <script src="shared/games.js" defer></script>
     <script src="records.js" defer></script>
 </head>
@@ -27,7 +28,7 @@
         <h1>Records</h1>
         <p id="empty" hidden>Finish a game and your records will show up here.</p>
         <div id="records" class="record-list"></div>
-        <p class="records-note">Records are saved in this browser only. In games you play against the computer or a deck, leaving for a new game partway through counts as a loss.</p>
+        <p class="records-note"><span id="place">Records are saved in this browser only.</span> In games you play against the computer or a deck, leaving for a new game partway through counts as a loss.</p>
         <button type="button" id="clear" class="button-quiet">Clear All Records</button>
     </main>
 </body>

@@ -45,6 +45,7 @@
     function newGame() {
         const level = levelSelect.value;
         const { puzzle, solution } = generate(level);
+        JG.records.start('sudoku');
         open({ level, puzzle, solution, values: [...puzzle], notes: Array(81).fill(0) }, 0);
     }
 
@@ -58,22 +59,15 @@
         timer.reset(elapsed);
         timer.start();
         render();
-        save();
     }
 
-    // Sudoku can take a while, so the game is kept if the player leaves the page.
-    function save() {
-        JG.storage.set('sudoku.game', isDone() ? null : { ...game, elapsed: timer.elapsed });
-    }
+    const getState = () => (isDone() ? null : { ...game, elapsed: timer.elapsed });
 
-    function openSaved() {
-        const saved = JG.storage.get('sudoku.game');
-        const isUsable = saved && LEVELS[saved.level]
+    function openSaved({ elapsed, ...saved }) {
+        const isUsable = LEVELS[saved.level]
             && ['puzzle', 'solution', 'values', 'notes'].every(key => saved[key]?.length === 81);
-        if (!isUsable) return false;
-        const { elapsed, ...rest } = saved;
-        open(rest, elapsed || 0);
-        return true;
+        if (!isUsable) throw new Error('Not a saved game');
+        open(saved, elapsed || 0);
     }
 
     // ---- Playing ----
@@ -96,7 +90,7 @@
         message.textContent = isFull && !isDone() ? 'Not quite. Some numbers clash.' : '';
         if (isDone()) timer.stop();
         render();
-        save();
+        save(); // sudoku can take a while, so don't wait until the player leaves
         if (isDone()) {
             document.getElementById('win-time').textContent = JG.timer.format(timer.elapsed);
             JG.records.show(winDialog,
@@ -208,7 +202,6 @@
     checkButton.addEventListener('click', check);
     // This can arrive late, so check that a new game hasn't been started already.
     winDialog.addEventListener('close', () => { if (isDone()) newGame(); });
-    window.addEventListener('pagehide', save);
 
     levelSelect.addEventListener('change', () => {
         if (JG.puzzle.confirmLevel(levelSelect, game.level, isStarted())) newGame();
@@ -236,5 +229,5 @@
         event.preventDefault();
     });
 
-    if (!openSaved()) newGame();
+    const save = JG.storage.keepGame('sudoku.game', { open: openSaved, newGame, getState });
 })();

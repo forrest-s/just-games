@@ -1,0 +1,33 @@
+# The API for accounts. Caddy passes https://games-api.modestmightweb.com here.
+[Unit]
+Description=Just Games API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=just-games
+WorkingDirectory=/opt/just-games/server
+EnvironmentFile=/etc/just-games/api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node --max-old-space-size=96 src/main.ts
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+# it shares a small server, so it can't use up the memory or slow the others down
+MemoryMax=200M
+CPUWeight=50
+TasksMax=50
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectProc=invisible
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+# Google Cloud's metadata, which can hand out access to the project
+IPAddressDeny=169.254.0.0/16
+
+[Install]
+WantedBy=multi-user.target

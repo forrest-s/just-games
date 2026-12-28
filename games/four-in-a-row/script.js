@@ -48,6 +48,7 @@
 
     function newGame() {
         if (cells.length > 0 && isPlaying()) addRecord(false); // giving up
+        JG.records.start('four-in-a-row');
         opponent = opponents.value;
         cells = Array(COLUMNS * ROWS).fill(0);
         moves = [];

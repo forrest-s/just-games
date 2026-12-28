@@ -65,11 +65,22 @@
         clearButton.hidden = cards.length === 0;
     }
 
-    clearButton.addEventListener('click', () => {
-        if (!window.confirm("Clear every record for every game? This can't be undone.")) return;
-        JG.records.clear();
+    clearButton.addEventListener('click', async () => {
+        const place = JG.account.read() ? ' This clears them on all your devices.' : '';
+        if (!window.confirm(`Clear every record for every game?${place} This can't be undone.`)) return;
+        clearButton.disabled = true;
+        try {
+            await JG.sync.clearRecords();
+        } catch (error) {
+            console.error(error);
+            window.alert("Your records weren't cleared, because your account can't be reached. Please try again.");
+        }
+        clearButton.disabled = false;
         render();
     });
+    window.addEventListener('justgames:synced', render);
+    if (JG.account.read()) document.getElementById('place').textContent = 'Records are saved to your account.';
+
     // Coming back with the Back button can show an old copy of the page.
     window.addEventListener('pageshow', render);
 

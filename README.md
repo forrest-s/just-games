@@ -57,7 +57,7 @@ The **Appearance** menu at the top of every page changes the theme, card deck an
 
 ## Run it locally
 
-The site is plain HTML, CSS and JavaScript, with no build step. The one library, used only for signing in, is included. Download or clone it, then open `index.html` in a browser.
+The site is plain HTML, CSS and JavaScript, with no build step or libraries. Download or clone it, then open `index.html` in a browser.
 
 To run it from a local server instead, which is closer to how it works online:
 
@@ -80,36 +80,63 @@ shared/
   themes.js                     site themes
   appearance.js, header.js      the Appearance menu and site header
   base.css                      styles used on every page
-  backend.js                    accounts, and the only file that knows about Supabase
-  vendor/                       the Supabase browser library, version 2.121.0
+  backend.js                    the only file that calls the API
+  sync.js                       keeps records and games the same on every device
   records.js                    best scores, times and wins for every game
   timer.js                      the clock for games that record a time
   puzzle.js                     grid helpers for puzzles
   cards/                        cards, decks, and the table used by solitaire-style games
   dice/                         dice, dice styles, and turns and scores for dice games
-tests/                          automated tests
-supabase/                       the database for accounts, and its tests
+tests/                          tests for the site
+server/                         the API and database for accounts, and their tests
 ```
 
 The scripts are ordinary `<script>` files rather than modules, so the site also works when opened straight from a folder.
 
+## Accounts
+
+Signing in is optional, and keeps records, games in progress and settings the same on every device. It isn't switched on for the live site yet.
+
+The site works from the browser's storage first and syncs in the background, so games never wait for the server. The API in `server/` is Node, TypeScript and Express, with PostgreSQL.
+
+- **Nothing is counted twice.** Each game gets a random ID when it starts. The server stores finished games, not totals, and works records and streaks out from them in [SQL](server/migrations/001_accounts.sql).
+- **Devices don't overwrite each other.** Every save has a revision number, and a change based on an old one is turned down. The copy played most recently wins, and a game being played asks first.
+- **Signing in** uses Google, with PKCE between the site and the API and between the API and Google. Only hashes of session tokens are stored.
+
+To try it on your own computer you need [Node 24](https://nodejs.org) and [Docker](https://www.docker.com), but no Google account, because a stand-in takes its place:
+
+```sh
+cd server
+npm install
+npm run db      # starts PostgreSQL
+npm run local   # starts the API
+```
+
+Then run the site from the main folder in another terminal, and open <http://localhost:8000/account.html>:
+
+```sh
+python -m http.server 8000
+```
+
+### Running it on a server
+
+[`server/deploy`](server/deploy) has what's needed to run the API on an Ubuntu server behind [Caddy](https://caddyserver.com), with the database on [Neon](https://neon.com). `update.sh` does the first install and every update:
+
+```sh
+sudo git clone https://github.com/forrest-s/just-games.git /opt/just-games
+sudo bash /opt/just-games/server/deploy/update.sh
+```
+
 ## Tests
 
-The records code has automated tests. With [Node](https://nodejs.org) installed, run:
-
 ```sh
-node --test
+node --test "tests/*.test.js"   # the site
+cd server
+npm run check                   # types
+npm test                        # the API, which needs `npm run db` first
 ```
 
-Signing in is hidden until the site is connected to a Supabase project, as described in [Setting up accounts](docs/accounts-setup.md). The database can be run and tested on your own computer. With [Docker](https://www.docker.com) running:
-
-```sh
-npx supabase@3.8.0 db start
-npx supabase@3.8.0 test db
-npx supabase@3.8.0 stop
-```
-
-GitHub Actions runs both sets of tests on every push.
+The API's tests use a real database. They also run the site's own syncing code as several devices sharing one account, including when connections drop. GitHub Actions runs everything on every push.
 
 ## Adding to it
 
@@ -119,7 +146,8 @@ GitHub Actions runs both sets of tests on every push.
 
 1. Create `games/<id>/index.html`. The easiest way is to copy a similar game's page.
 2. Add an entry to [`shared/games.js`](shared/games.js) to put it on the home page.
-3. To keep records, add it to [`shared/records.js`](shared/records.js) and call `JG.records.add()` when a game ends.
+3. To keep records, add it to [`shared/records.js`](shared/records.js). Call `JG.records.start()` when a game starts and `JG.records.add()` when it ends.
+4. To save it, use `JG.storage.keepGame()` from [`shared/core.js`](shared/core.js). It then syncs by itself.
 
 Much of the work may already be done:
 
@@ -134,5 +162,5 @@ The comments at the top of each shared file explain its options.
 ## Plans
 
 - More games
-- Accounts, so games and records follow you between devices
+- Accounts on the live site
 - Online play

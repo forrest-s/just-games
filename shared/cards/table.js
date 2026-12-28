@@ -112,6 +112,7 @@ JG.createCardTable = options => {
         drag = null;
         level = options.level?.();
         isTimed = true;
+        JG.records.start(options.id);
         timer.reset();
         for (const pile of piles) pile.cards = [];
         for (const card of deck) card.faceUp = true;

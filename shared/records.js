@@ -1,10 +1,11 @@
 // High scores, best times and wins. The Records page is built from this.
-// To keep records for a game, add it to `games` and call add() when a game ends.
+// To keep records for a game, add it to `games`, call start() when a game starts and add() when
+// it ends.
 //   levels  names for separate sets of records, such as difficulties, by id
 //   best    which of `fields` to keep the best of
 //   counts  'wins' to count games won, or 'all' to count the games lost as well
 //   streak  true to count wins in a row
-// The database has its own copy of `fields`, in my_records() in supabase/migrations, so a new
+// The database has its own copy of `fields`, in my_records() in server/migrations, so a new
 // field needs adding there too.
 JG.records = {
     fields: {
@@ -42,6 +43,15 @@ JG.records = {
         'five-letters': { counts: 'all', streak: true, averageGuesses: true }
     },
 
+    // The game being played, by game id: { id, isCounted }. Its own ID goes with it to other
+    // devices, so that finishing it twice only counts once.
+    runs: {},
+
+    // Call this whenever a different game starts, after add() if the last one was given up.
+    start(id) {
+        this.runs[id] = { id: JG.createId(), isCounted: false };
+    },
+
     // One set of records: { played, won, streak, longestStreak, guesses, best: { [field]: value } }
     get(id, level = 'all') {
         const blank = { played: 0, won: 0, streak: 0, longestStreak: 0, guesses: 0, best: {} };
@@ -54,11 +64,31 @@ JG.records = {
     //   guesses  how many guesses a win took
     add(id, { level = 'all', won, values = {}, guesses = 0 } = {}) {
         const game = this.games[id];
+        const run = this.runs[id] ?? { id: JG.createId() };
+        const isCounted = Boolean(game.counts) && won !== undefined;
+        if (isCounted) {
+            if (run.isCounted) return ''; // won again after an undo
+            run.isCounted = true;
+        }
+        const stats = Object.fromEntries((game.best ?? []).filter(name => values[name] !== undefined)
+            .map(name => [name, values[name]]));
+        if (guesses > 0) stats.guesses = guesses;
+        const result = {
+            id: run.id, game: id, level: String(level), won: won ?? null, isCounted, stats, finishedAt: new Date().toISOString()
+        };
+        const note = this.apply(result);
+        if (isCounted || Object.keys(stats).length > 0) JG.sync?.addResult(result);
+        return note;
+    },
+
+    // Adds a result to the records kept in this browser, and returns the note about it.
+    apply({ game: id, level, won, isCounted, stats }) {
+        const game = this.games[id];
         const record = this.get(id, level);
         const notes = [];
 
         for (const name of game.best ?? []) {
-            const value = values[name];
+            const value = stats[name];
             if (value === undefined) continue;
             const { label, better, format = String } = this.fields[name];
             const old = record.best[name];
@@ -70,12 +100,12 @@ JG.records = {
             }
         }
 
-        if (game.counts && won !== undefined) {
+        if (isCounted) {
             record.played++;
             if (won) {
                 record.won++;
                 record.streak++;
-                record.guesses += guesses;
+                record.guesses += stats.guesses ?? 0;
                 record.longestStreak = Math.max(record.longestStreak, record.streak);
                 if (game.streak && record.streak > 1) notes.push(`${record.streak} wins in a row!`);
             } else if (won === false) {

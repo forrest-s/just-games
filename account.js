@@ -1,76 +1,151 @@
-// The Account page: signing in and out, and deleting an account.
+// The Account page: signing in and out, adding guest data, and deleting an account.
 (() => {
-    const message = document.getElementById('message');
-    const signedOut = document.getElementById('signed-out');
-    const signedIn = document.getElementById('signed-in');
-    const tryAgain = document.getElementById('try-again');
+    const find = id => document.getElementById(id);
+    const message = find('message');
+    const status = find('sync-status');
     const buttons = document.querySelectorAll('.account button');
+    const SLOW = 4000; // ms before saying why it's taking so long
+    const newsKey = 'justgames:news'; // shown after the page reloads
+
+    const unreachable = "Can't reach your account right now. You can still play, and everything saves in this browser.";
 
     // Runs something that needs the server. If it fails, says so instead of doing nothing.
     async function attempt(problem, action) {
         buttons.forEach(button => { button.disabled = true; });
+        message.textContent = '';
+        const timer = setTimeout(() => {
+            message.textContent = 'This is taking longer than usual…';
+        }, SLOW);
         try {
             await action();
+            clearTimeout(timer);
         } catch (error) {
+            clearTimeout(timer);
             console.error(error);
             message.textContent = problem;
         }
         buttons.forEach(button => { button.disabled = false; });
     }
 
-    // Shows who is signed in, with some news above it if there is any.
-    async function show(news = '') {
-        signedOut.hidden = signedIn.hidden = tryAgain.hidden = true;
-        message.textContent = 'Loading…';
-        let player;
-        try {
-            player = await JG.backend.currentPlayer();
-        } catch (error) {
-            tryAgain.hidden = false;
-            throw error;
-        }
-        message.textContent = news;
-        document.getElementById('email').textContent = player?.email ?? '';
-        signedIn.hidden = player === null;
-        signedOut.hidden = player !== null;
+    // Everything on the site is saved by account, so changing it starts the page afresh.
+    function reload(news = '') {
+        JG.storage.isFrozen = true;
+        sessionStorage.setItem(newsKey, news);
+        location.reload();
     }
 
-    const unreachable = "Can't reach your account right now. You can still play, and everything saves in this browser.";
-    const load = news => attempt(unreachable, () => show(news));
+    // ---- Showing the account ----
 
-    tryAgain.addEventListener('click', () => load());
+    function show() {
+        const session = JG.account.read();
+        find('signed-out').hidden = session !== null;
+        find('signed-in').hidden = session === null;
+        if (!session) return;
+        find('email').textContent = session.email;
+        find('sign-in-again').hidden = !session.isExpired;
+        find('delete').hidden = Boolean(session.isExpired);
+    }
 
-    document.getElementById('sign-in').addEventListener('click', () => {
-        attempt("Couldn't start signing in. Check your connection and try again.", JG.backend.signIn);
+    function describeSync(isDone) {
+        if (JG.account.read()?.isExpired) {
+            status.textContent = 'You need to sign in again before your games and records can sync.';
+        } else if (isDone) {
+            status.textContent = 'Your records, games and settings are up to date.';
+        } else {
+            status.textContent = `${unreachable} It will sync when it can.`;
+        }
+    }
+
+    async function sync() {
+        status.textContent = 'Syncing…';
+        const slow = setTimeout(() => {
+            status.textContent = 'Syncing… This is taking longer than usual.';
+        }, SLOW);
+        const isDone = await JG.sync.sync();
+        clearTimeout(slow);
+        show();
+        describeSync(isDone);
+        return isDone;
+    }
+
+    // Offers to add what was saved before signing in. The account's own games have to be here
+    // first, so that they aren't replaced.
+    function offerGuestData() {
+        JG.sync.copyAppearance();
+        const { records, games } = JG.sync.guestData();
+        const parts = [];
+        if (Object.keys(records).length > 0) parts.push('records');
+        if (games.length > 0) parts.push(games.length === 1 ? 'a game' : `${games.length} games`);
+        find('guest-summary').textContent = parts.join(' and ');
+        find('guest-data').hidden = parts.length === 0 || !JG.sync.shouldAsk;
+    }
+
+    // ---- Buttons ----
+
+    for (const id of ['sign-in', 'sign-in-again']) {
+        find(id).addEventListener('click', () => {
+            attempt("Couldn't start signing in. Please try again.", JG.backend.signIn);
+        });
+    }
+
+    find('add-guest').addEventListener('click', async () => {
+        find('guest-data').hidden = true;
+        await JG.sync.addGuestData();
+        JG.sync.noteAsked();
+        sync();
     });
 
-    document.getElementById('sign-out').addEventListener('click', async () => {
-        // The browser forgets the session even if the server couldn't be told.
-        await attempt('', JG.backend.signOut);
-        load('You are signed out.');
+    find('keep-guest').addEventListener('click', () => {
+        find('guest-data').hidden = true;
+        JG.sync.noteAsked();
     });
 
-    document.getElementById('delete').addEventListener('click', () => {
+    find('sign-out').addEventListener('click', async () => {
+        if (JG.sync.isWaiting()) {
+            await sync();
+            if (JG.sync.isWaiting() && !window.confirm(
+                "Some of your latest games haven't reached your account. Sign out anyway and lose them?")) return;
+        }
+        await attempt('', async () => {
+            try {
+                await JG.backend.signOut();
+            } finally {
+                // This browser forgets the account even if the server couldn't be told.
+                JG.sync.forgetAccount();
+                reload('You are signed out.');
+            }
+        });
+    });
+
+    find('delete').addEventListener('click', () => {
         if (!window.confirm("Delete your account and everything stored with it? This can't be undone.")) return;
         attempt("Your account wasn't deleted. Check your connection and try again.", async () => {
             await JG.backend.deleteAccount();
-            await show('Your account is deleted.');
+            JG.sync.forgetAccount();
+            reload('Your account is deleted.');
         });
     });
+
+    // ---- Opening the page ----
 
     async function open() {
         if (!JG.backend.isAvailable) {
             message.textContent = "Accounts aren't available here. You can still play, and everything saves in this browser.";
             return;
         }
-        let news = '';
-        try {
-            await JG.backend.finishSignIn();
-        } catch (error) {
-            console.error(error); // such as pressing Cancel on Google's page
-            news = "You weren't signed in. Please try again.";
+        let session = null;
+        await attempt("You weren't signed in. Please try again.", async () => {
+            session = await JG.backend.finishSignIn();
+        });
+        if (session) {
+            localStorage.setItem(JG.account.sessionKey, JSON.stringify(session));
+            return reload();
         }
-        load(news);
+        const news = sessionStorage.getItem(newsKey);
+        sessionStorage.removeItem(newsKey);
+        if (news) message.textContent = news;
+        show();
+        if (JG.account.read() && await sync()) offerGuestData();
     }
 
     open();

@@ -25,6 +25,11 @@ JG.appearance = {
         this.setVars(document.documentElement, option.vars);
     },
 
+    // Applies what is saved, after it has changed.
+    applyAll() {
+        for (const setting of this.settings) this.apply(setting, this.current(setting));
+    },
+
     setVars(element, vars) {
         for (const [name, value] of Object.entries(vars)) {
             element.style.setProperty(name, value);

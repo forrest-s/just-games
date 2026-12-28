@@ -15,6 +15,9 @@
     <script src="shared/cards/decks.js"></script>
     <script src="shared/dice/styles.js"></script>
     <script src="shared/backend.js" defer></script>
+    <script src="shared/timer.js" defer></script>
+    <script src="shared/records.js" defer></script>
+    <script src="shared/sync.js" defer></script>
     <script src="shared/header.js" defer></script>
     <script src="account.js" defer></script>
 </head>
@@ -22,26 +25,33 @@
     <site-header></site-header>
     <main class="page account">
         <h1>Account</h1>
-        <p id="message" class="account-message" role="status">Loading…</p>
+        <p id="message" class="account-message" role="status"></p>
 
         <section id="signed-out" class="account-card" hidden>
             <p>You don't need an account to play. Every game works without one.</p>
-            <p>Soon, an account will let your records and games follow you between devices.</p>
+            <p>With one, your records, games and settings follow you between devices.</p>
             <button type="button" id="sign-in" class="button">Sign in with Google</button>
             <p class="account-note">See what an account stores on the <a href="privacy.html">Privacy page</a>.</p>
         </section>
 
+        <section id="guest-data" class="account-card" hidden>
+            <h2>Add what's on this device?</h2>
+            <p>This browser has <span id="guest-summary"></span> from before you signed in. If someone else uses this device, they may be theirs.</p>
+            <button type="button" id="add-guest" class="button">Add to My Account</button>
+            <button type="button" id="keep-guest" class="button-quiet">Leave Them Here</button>
+        </section>
+
         <section id="signed-in" class="account-card" hidden>
             <p>Signed in as <strong id="email"></strong></p>
-            <p>Your records and games are still saved only in this browser. Copying them to your account is coming next.</p>
+            <p id="sync-status"></p>
+            <button type="button" id="sign-in-again" class="button" hidden>Sign In Again</button>
             <button type="button" id="sign-out" class="button">Sign Out</button>
             <h2>Delete account</h2>
-            <p>This removes your account and everything stored with it, for good. Records and games saved in this browser stay here.</p>
+            <p>This removes your account and everything stored with it, for good. Anything you saved in this browser without signing in stays here.</p>
             <button type="button" id="delete" class="button-quiet">Delete Account</button>
             <p class="account-note">See what an account stores on the <a href="privacy.html">Privacy page</a>.</p>
         </section>
 
-        <button type="button" id="try-again" class="button-quiet" hidden>Try Again</button>
     </main>
 </body>
 </html>

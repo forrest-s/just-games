@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 jobs:
-  records:
+  site:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -14,15 +14,22 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node --test
+      - run: node --test "tests/*.test.js"
 
-  database:
+  server:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes supabase@3.8.0 db start
-      - run: npx --yes supabase@3.8.0 test db
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run db
+      - run: npm test

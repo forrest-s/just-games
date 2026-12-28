@@ -1,20 +1,41 @@
--- Accounts: players, their finished games, and their saved games and settings.
+-- Accounts: players, how they sign in, their finished games, and their saved games.
 --
--- Players can read their own rows. They can only change them through the functions below,
--- which work out who is asking and apply the rules for combining results from many devices.
+-- The API works out who is asking and passes their ID in. The functions apply the rules for
+-- combining results from many devices, each in one step so nothing can come between.
 
--- ---- Tables ----
+-- ---- Players and signing in ----
 
-create table public.players (
+create table players (
     id uuid primary key default gen_random_uuid(),
-    auth_user_id uuid not null unique references auth.users on delete cascade,
+    google_id text not null unique,            -- never changes, unlike an email address
+    email text not null,                       -- only to show who is signed in
     created_at timestamptz not null default now(),
     records_cleared_at timestamptz             -- results from before this no longer count
 );
 
+-- One row for each browser that is signed in. Tokens are kept as hashes, so a copy of this
+-- table can't be used to sign in.
+create table sessions (
+    token_hash bytea primary key,
+    player_id uuid not null references players on delete cascade,
+    last_used_at timestamptz not null default now()
+);
+create index on sessions (player_id);
+
+-- Hands a finished sign-in back to the page that started it. Each works once, for a minute.
+create table sign_in_codes (
+    code_hash bytea primary key,
+    player_id uuid not null references players on delete cascade,
+    challenge text not null,                   -- a hash of the secret held by that page
+    created_at timestamptz not null default now()
+);
+create index on sign_in_codes (player_id);
+
+-- ---- Records and saves ----
+
 -- One row for each finished game. Totals are worked out from these, never stored.
-create table public.results (
-    player_id uuid not null references public.players on delete cascade,
+create table results (
+    player_id uuid not null references players on delete cascade,
     id uuid not null,                          -- made when the game starts, and kept in its save
     game text not null check (length(game) between 1 and 40),
     level text not null default 'all' check (length(level) between 1 and 40),
@@ -31,8 +52,8 @@ create table public.results (
 );
 
 -- Totals from before a player signed in, which can't be turned back into separate games.
-create table public.record_imports (
-    player_id uuid not null references public.players on delete cascade,
+create table record_imports (
+    player_id uuid not null references players on delete cascade,
     id uuid not null,                          -- made once for each batch of guest records
     game text not null check (length(game) between 1 and 40),
     level text not null default 'all' check (length(level) between 1 and 40),
@@ -52,46 +73,22 @@ create table public.record_imports (
     )
 );
 
--- Games in progress and settings, stored as the browser saves them.
-create table public.saves (
-    player_id uuid not null references public.players on delete cascade,
-    key text not null check (length(key) between 1 and 100), -- such as 'freecell.game'
-    data jsonb check (length(data::text) < 1000000),         -- null once a game is finished
+-- Everything a game has saved, or the player's appearance settings, as the browser keeps it.
+create table saves (
+    player_id uuid not null references players on delete cascade,
+    key text not null check (length(key) between 1 and 40), -- a game, or 'appearance'
+    data jsonb not null check (length(data::text) < 1000000),
     revision integer not null default 1,       -- spots changes made on two devices
+    change_id uuid not null,                   -- lets a device recognise its own change
     played_at timestamptz not null,            -- when it was last played, from the device
     primary key (player_id, key)
 );
 
--- ---- Access ----
-
-alter table public.players enable row level security;
-alter table public.results enable row level security;
-alter table public.record_imports enable row level security;
-alter table public.saves enable row level security;
-
--- Supabase may give new tables to everyone, so take everything back and allow only reading.
-revoke all on public.players, public.results, public.record_imports, public.saves from public, anon, authenticated;
-grant select on public.players, public.results, public.record_imports, public.saves to authenticated;
-
-create policy "Players see themselves" on public.players for select to authenticated
-    using (auth_user_id = (select auth.uid()));
-
-create policy "Players see their own results" on public.results for select to authenticated
-    using (player_id = (select id from public.players where auth_user_id = (select auth.uid())));
-
-create policy "Players see their own imports" on public.record_imports for select to authenticated
-    using (player_id = (select id from public.players where auth_user_id = (select auth.uid())));
-
-create policy "Players see their own saves" on public.saves for select to authenticated
-    using (player_id = (select id from public.players where auth_user_id = (select auth.uid())));
-
--- ---- Helpers, which the site can't call ----
-
-create schema private;
+-- ---- Combining records ----
 
 -- The two sets of numbers combined, keeping the higher of each.
-create function private.higher_of_each(a jsonb, b jsonb) returns jsonb
-language sql immutable set search_path = '' as $$
+create function higher_of_each(a jsonb, b jsonb) returns jsonb
+language sql immutable as $$
     select coalesce(jsonb_object_agg(key, value), '{}')
     from (
         select key, max(value::numeric) as value
@@ -100,34 +97,12 @@ language sql immutable set search_path = '' as $$
     ) as highest;
 $$;
 
--- ---- Functions the site calls ----
--- The ones that change something run as their owner, since players can't write to the tables.
-
--- The signed-in player's ID. Creates their player the first time.
-create function public.current_player() returns uuid
-language plpgsql security definer set search_path = '' as $$
-declare
-    player uuid;
-begin
-    if auth.uid() is null then
-        raise exception 'Not signed in' using errcode = '42501';
-    end if;
-    select id into player from public.players where auth_user_id = auth.uid();
-    if player is null then
-        insert into public.players (auth_user_id) values (auth.uid()) on conflict do nothing;
-        select id into player from public.players where auth_user_id = auth.uid();
-    end if;
-    return player;
-end;
-$$;
-
 -- Adds finished games: [{ id, game, level, won, isCounted, stats, finishedAt }].
 -- Sending the same game again is harmless: the first result stands. 2048 and Blackjack send
 -- their best so far while they are being played, so those keep the higher of each number.
-create function public.send_results(results jsonb) returns void
-language plpgsql security definer set search_path = '' as $$
+create function send_results(player uuid, results jsonb) returns void
+language plpgsql as $$
 declare
-    player uuid := public.current_player();
     cleared_at timestamptz;
     item jsonb;
     finished timestamptz;
@@ -136,7 +111,7 @@ begin
         raise exception 'Send at most 500 results at a time';
     end if;
     -- Waits for clear_records(), so a result can't slip in while records are being cleared.
-    select records_cleared_at into cleared_at from public.players where id = player for share;
+    select records_cleared_at into cleared_at from players where id = player for share;
 
     -- In a fixed order, so two devices sending at once can't block each other.
     for item in select value from jsonb_array_elements(results) order by value ->> 'id' loop
@@ -144,7 +119,7 @@ begin
         finished := least((item ->> 'finishedAt')::timestamptz, now());
         continue when finished <= cleared_at;
 
-        insert into public.results as saved (player_id, id, game, level, won, is_counted, stats, finished_at)
+        insert into results as saved (player_id, id, game, level, won, is_counted, stats, finished_at)
         values (
             player,
             (item ->> 'id')::uuid,
@@ -156,7 +131,7 @@ begin
             finished
         )
         on conflict (player_id, id) do update set
-            stats = private.higher_of_each(saved.stats, excluded.stats),
+            stats = higher_of_each(saved.stats, excluded.stats),
             finished_at = greatest(saved.finished_at, excluded.finished_at)
         where saved.game = excluded.game and saved.game in ('2048', 'blackjack');
     end loop;
@@ -165,19 +140,18 @@ $$;
 
 -- Adds a device's records from before the player signed in, in the shape the browser keeps
 -- them: { [game]: { [level]: { played, won, streak, ... } } }. A repeat of a batch is ignored.
-create function public.import_records(import_id uuid, records jsonb, taken_at timestamptz) returns void
-language plpgsql security definer set search_path = '' as $$
+create function import_records(player uuid, import_id uuid, records jsonb, taken_at timestamptz) returns void
+language plpgsql as $$
 declare
-    player uuid := public.current_player();
     cleared_at timestamptz;
     taken timestamptz := least(import_records.taken_at, now());
 begin
-    select records_cleared_at into cleared_at from public.players where id = player for share;
+    select records_cleared_at into cleared_at from players where id = player for share;
     if taken <= cleared_at then
         return;
     end if;
 
-    insert into public.record_imports
+    insert into record_imports
         (player_id, id, game, level, played, won, streak, longest_streak, guesses, unknown_guesses, best, taken_at)
     select
         player, import_id, games.key, levels.key,
@@ -196,16 +170,13 @@ end;
 $$;
 
 -- The player's totals, in the same shape the browser keeps them. The rules match JG.records.
-create function public.my_records() returns jsonb
-language sql stable set search_path = '' as $$
-    with me as (
-        select id from public.players where auth_user_id = auth.uid()
-    ),
-    my_results as (
-        select * from public.results where player_id = (select id from me)
+create function my_records(player uuid) returns jsonb
+language sql stable as $$
+    with my_results as (
+        select * from results where player_id = player
     ),
     my_imports as (
-        select * from public.record_imports where player_id = (select id from me)
+        select * from record_imports where player_id = player
     ),
 
     -- Everything that affects a streak, in order. A loss ends one, and an import starts one
@@ -287,80 +258,11 @@ $$;
 
 -- Forgets all of the player's records. Games finished before now are ignored if a device that
 -- was offline sends them later.
-create function public.clear_records() returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-    player uuid := public.current_player();
+create function clear_records(player uuid) returns void
+language plpgsql as $$
 begin
-    update public.players set records_cleared_at = now() where id = player;
-    delete from public.results where player_id = player;
-    delete from public.record_imports where player_id = player;
+    update players set records_cleared_at = now() where id = player;
+    delete from results where player_id = player;
+    delete from record_imports where player_id = player;
 end;
 $$;
-
--- Saves games in progress and settings: [{ key, data, revision, playedAt }], where `revision`
--- is the one the device last saw, or 0. If another device has saved since then, the copy
--- played most recently wins.
--- Returns [{ key, isAccepted, revision, playedAt, data }]. When a save wasn't accepted, `data`
--- is the newer one to use instead.
-create function public.send_saves(saves jsonb) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare
-    player uuid := public.current_player();
-    item jsonb;
-    current public.saves;
-    is_accepted boolean;
-    answers jsonb := '[]';
-begin
-    if jsonb_array_length(saves) > 100 then
-        raise exception 'Send at most 100 saves at a time';
-    end if;
-
-    for item in select value from jsonb_array_elements(saves) order by value ->> 'key' loop
-        insert into public.saves as saved (player_id, key, data, played_at)
-        values (
-            player,
-            item ->> 'key',
-            nullif(item -> 'data', 'null'),
-            least((item ->> 'playedAt')::timestamptz, now())
-        )
-        on conflict (player_id, key) do update set
-            data = excluded.data,
-            played_at = excluded.played_at,
-            revision = saved.revision + 1
-        where saved.revision = (item ->> 'revision')::integer or saved.played_at < excluded.played_at
-        returning * into current;
-
-        is_accepted := found;
-        if not is_accepted then
-            select * into current from public.saves as saved
-            where saved.player_id = player and saved.key = item ->> 'key';
-        end if;
-        answers := answers || jsonb_build_object(
-            'key', current.key,
-            'isAccepted', is_accepted,
-            'revision', current.revision,
-            'playedAt', current.played_at,
-            'data', case when is_accepted then null else current.data end
-        );
-    end loop;
-
-    -- The site uses about 40 keys. This only stops an account being used as free storage.
-    if (select count(*) from public.saves as saved where saved.player_id = player) > 200 then
-        raise exception 'Too many saves';
-    end if;
-    return answers;
-end;
-$$;
-
--- Only signed-in players can call these. Postgres lets everyone call new functions otherwise.
-revoke execute on all functions in schema public from public, anon;
-revoke execute on all functions in schema private from public, anon, authenticated;
-grant execute on function
-    public.current_player(),
-    public.send_results(jsonb),
-    public.import_records(uuid, jsonb, timestamptz),
-    public.my_records(),
-    public.clear_records(),
-    public.send_saves(jsonb)
-to authenticated;

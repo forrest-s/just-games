@@ -58,6 +58,7 @@
 
     function newGame() {
         if (guesses.length > 0 && !isOver) JG.records.add('five-letters', { won: false }); // giving up
+        JG.records.start('five-letters');
         const words = JG.fiveLetterWords.filter(word => word !== answer);
         answer = words[Math.floor(Math.random() * words.length)];
         guesses = [];

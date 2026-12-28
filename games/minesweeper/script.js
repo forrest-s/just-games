@@ -30,6 +30,7 @@
 
     function newGame() {
         if (phase === 'playing') JG.records.add('minesweeper', { level, won: false }); // giving up
+        JG.records.start('minesweeper');
         level = levelSelect.value;
         ({ columns, rows, mines: mineCount } = LEVELS[level]);
         // On a narrow screen a wide board fits better on its side.

@@ -1,0 +1,5 @@
+# https for the API
+# install as /etc/caddy/sites/just-games.caddy, then: sudo systemctl reload caddy
+games-api.modestmightweb.com {
+	reverse_proxy 127.0.0.1:3000
+}

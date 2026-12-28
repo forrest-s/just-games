@@ -1,0 +1,21 @@
+# PostgreSQL for running and testing the API on your own computer.
+name: just-games
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: just_games
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: just_games
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready --host 127.0.0.1 --username just_games
+      interval: 1s
+      retries: 30
+
+volumes:
+  data:

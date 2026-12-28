@@ -55,6 +55,7 @@ JG.createDiceGame = options => {
         JG.storage.set(`${options.id}.players`, opponents.value);
         players = namesFor(opponents.value).map(name =>
             ({ name, isComputer: name === 'Computer', score: 0, ...options.newPlayer?.() }));
+        JG.records.start(options.id);
         showBoard();
         options.onStart?.();
         startTurn(0);

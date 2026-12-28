@@ -205,3 +205,92 @@ test('times are shown in minutes and seconds', () => {
     const { timer } = openPage();
     assert.deepEqual([0, 9999, 65000, 600000, 3725000].map(timer.format), ['0:00', '0:09', '1:05', '10:00', '62:05']);
 });
+
+describe('one game', () => {
+    test('counts once, even if it is won again after an undo', () => {
+        const { records } = openPage();
+        records.start('freecell');
+        records.add('freecell', { won: true });
+        assert.equal(records.add('freecell', { won: true }), '');
+        records.add('freecell', { won: false });
+        assert.equal(records.get('freecell').played, 1);
+        records.start('freecell');
+        records.add('freecell', { won: true });
+        assert.equal(records.get('freecell').played, 2);
+    });
+});
+
+describe('keeping a game', () => {
+    // A game whose state is just `state.now`, on a page the player has used or not.
+    function keep(localStorage, state, isInUse = false) {
+        const JG = openPage({ localStorage });
+        const changes = [];
+        JG.sync = { noteChange: key => changes.push(key) };
+        JG.isInUse = isInUse;
+        const save = JG.storage.keepGame('freecell.game', {
+            open(saved) { state.now = copy(saved); },
+            newGame() { JG.records.start('freecell'); },
+            getState: () => state.now
+        });
+        return { JG, save, changes };
+    }
+
+    test('a new game nobody has played is not saved', () => {
+        const localStorage = createLocalStorage();
+        keep(localStorage, { now: { moves: 0, elapsed: 0 } }).save();
+        assert.equal(localStorage.getItem('justgames:freecell.game'), null);
+    });
+
+    test('a move is a change to send, but the clock running is not', () => {
+        const state = { now: { moves: 0, elapsed: 0 } };
+        const { JG, save, changes } = keep(createLocalStorage(), state, true);
+        state.now = { moves: 0, elapsed: 5000 };
+        save();
+        assert.equal(JG.storage.get('freecell.game').elapsed, 5000);
+        assert.deepEqual(changes, []);
+        state.now = { moves: 1, elapsed: 5000 };
+        save();
+        assert.ok(changes.includes('freecell.game'));
+    });
+
+    test('nothing counts as playing until the player does something', () => {
+        const state = { now: { moves: 0 } };
+        const { save, changes } = keep(createLocalStorage(), state);
+        state.now = { moves: 1 }; // such as the computer going first
+        save();
+        assert.deepEqual(changes, []);
+    });
+
+    test('the game keeps its ID when it is opened again', () => {
+        const localStorage = createLocalStorage();
+        const state = { now: { moves: 0 } };
+        const { JG, save } = keep(localStorage, state, true);
+        const { id } = JG.records.runs.freecell;
+        state.now = { moves: 1 };
+        save();
+        assert.equal(keep(localStorage, state).JG.records.runs.freecell.id, id);
+    });
+});
+
+describe('accounts', () => {
+    const session = { token: 't', id: '11111111-1111-4111-8111-111111111111', email: 'ann@example.test' };
+
+    test("have their own data, apart from a guest's", () => {
+        const localStorage = createLocalStorage({ 'spider.suits': 4 });
+        localStorage.setItem('justgames:session', JSON.stringify(session));
+        const { storage } = openPage({ localStorage });
+        assert.equal(storage.get('spider.suits'), null);
+        storage.set('spider.suits', 2);
+        localStorage.removeItem('justgames:session');
+        assert.equal(openPage({ localStorage }).storage.get('spider.suits'), 4);
+    });
+
+    test('a page left open after signing out saves nothing', () => {
+        const localStorage = createLocalStorage();
+        localStorage.setItem('justgames:session', JSON.stringify(session));
+        const { storage } = openPage({ localStorage });
+        localStorage.removeItem('justgames:session');
+        storage.set('spider.suits', 2);
+        assert.deepEqual(Object.keys(localStorage), []);
+    });
+});

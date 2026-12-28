@@ -15,39 +15,44 @@
     <script src="shared/cards/decks.js"></script>
     <script src="shared/dice/styles.js"></script>
     <script src="shared/backend.js" defer></script>
+    <script src="shared/timer.js" defer></script>
+    <script src="shared/records.js" defer></script>
+    <script src="shared/sync.js" defer></script>
     <script src="shared/header.js" defer></script>
 </head>
 <body>
     <site-header></site-header>
     <main class="page privacy">
         <h1>Privacy</h1>
-        <p>Last updated December 27, 2026</p>
+        <p>Last updated December 28, 2026</p>
         <p>Just Games has no ads and no tracking, and doesn't sell or share your information for marketing. You can play every game without an account.</p>
 
         <h2>Playing without an account</h2>
         <p>Your games in progress, records and settings are saved in your browser, on your device. They aren't sent to us. Clearing your browser's data for this site removes them.</p>
 
         <h2>Signing in</h2>
-        <p>Signing in is optional, and uses your Google account. We never see your Google password. Google gives us, and we store:</p>
+        <p>Signing in is optional, and uses your Google account. We never see your Google password. We store:</p>
         <ul>
-            <li>your email address</li>
-            <li>your name and the web address of your profile picture</li>
-            <li>the ID number Google uses for your account</li>
+            <li>your email address, and the ID number Google uses for your account</li>
+            <li>when you signed up, and when each browser you signed in with was last used</li>
+            <li>the results of games you finish, such as wins, times and scores</li>
+            <li>your games in progress and your settings, such as your theme</li>
         </ul>
-        <p>We also store when you signed up and signed in, and the IP address and type of browser you signed in with. This is only used to run your account and keep it secure.</p>
-        <p>Your browser remembers that you are signed in until you sign out. We don't use cookies for this or for anything else.</p>
-        <p>Your records and games aren't copied to your account yet. We will update this page before that changes.</p>
+        <p>This is only used to run your account and keep your games the same on all your devices.</p>
+        <p>If you had already played in a browser before signing in, we ask before adding those records and games to your account.</p>
+        <p>Your browser remembers that you are signed in until you sign out, or until 90 days pass without using it. We use one cookie, only while you are signing in. It keeps the sign-in safe and is removed when you finish, or after 10 minutes.</p>
 
         <h2>Who else is involved</h2>
         <ul>
             <li><a href="https://pages.github.com">GitHub Pages</a> sends you the website, and sees your IP address when you visit.</li>
-            <li><a href="https://supabase.com">Supabase</a> stores accounts for us and handles signing in.</li>
+            <li><a href="https://cloud.google.com">Google Cloud</a> hosts our server, and sees your IP address while you are signed in.</li>
+            <li><a href="https://neon.com">Neon</a> stores our database.</li>
             <li><a href="https://policies.google.com/privacy">Google</a> confirms who you are when you sign in.</li>
         </ul>
         <p>Each of them may keep its own logs for a time, under its own privacy policy.</p>
 
         <h2>Deleting your account</h2>
-        <p>Choose Delete Account on the <a href="account.html">Account page</a>. This deletes your account and everything stored with it from our database straight away, and can't be undone. A temporary record of a recent sign-in can stay a little longer, but it doesn't include your name or email address. Data saved in your browser stays until you clear it.</p>
+        <p>Choose Delete Account on the <a href="account.html">Account page</a>. This deletes your account and everything stored with it from our database straight away, and can't be undone. Neon may keep a recent history of the database for a short time, in case something needs restoring. Any other device you signed in with keeps its own copy until you sign out there.</p>
         <p>You can also remove Just Games from your Google account, under <a href="https://myaccount.google.com/connections">Google's connections page</a>.</p>
 
         <h2>Questions</h2>
