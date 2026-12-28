@@ -1,6 +1,6 @@
 // Accounts. This is the only file that calls the API, which is in server/.
 JG.backend = (() => {
-    const liveUrl = ''; // the API's public address. Signing in is hidden on the live site while this is empty
+    const liveUrl = 'https://games-api.modestmightweb.com'; // the API's public address. Leave it empty to hide signing in on the live site
     const url = location.hostname === 'localhost' ? 'http://localhost:3000' : liveUrl;
     const TIMEOUT = 90 * 1000; // ms, in case the server is busy or restarting
     const secretKey = 'justgames:sign-in'; // kept only while the player is at Google
