@@ -84,9 +84,20 @@ shared/
   puzzle.js                     grid helpers for puzzles
   cards/                        cards, decks, and the table used by solitaire-style games
   dice/                         dice, dice styles, and turns and scores for dice games
+tests/                          automated tests
 ```
 
 The scripts are ordinary `<script>` files rather than modules, so the site also works when opened straight from a folder.
+
+## Tests
+
+The records code has automated tests. With [Node](https://nodejs.org) installed, run:
+
+```sh
+node --test
+```
+
+GitHub Actions also runs them on every push.
 
 ## Adding to it
 
