@@ -85,6 +85,7 @@ shared/
   cards/                        cards, decks, and the table used by solitaire-style games
   dice/                         dice, dice styles, and turns and scores for dice games
 tests/                          automated tests
+supabase/                       the database for accounts, and its tests
 ```
 
 The scripts are ordinary `<script>` files rather than modules, so the site also works when opened straight from a folder.
@@ -97,7 +98,15 @@ The records code has automated tests. With [Node](https://nodejs.org) installed,
 node --test
 ```
 
-GitHub Actions also runs them on every push.
+The database for accounts isn't connected to the site yet, but it can be run and tested on your own computer. With [Docker](https://www.docker.com) running:
+
+```sh
+npx supabase@3.8.0 db start
+npx supabase@3.8.0 test db
+npx supabase@3.8.0 stop
+```
+
+GitHub Actions runs both sets of tests on every push.
 
 ## Adding to it
 

@@ -6,7 +6,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  records:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -15,3 +15,14 @@ jobs:
         with:
           node-version: 24
       - run: node --test
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npx --yes supabase@3.8.0 db start
+      - run: npx --yes supabase@3.8.0 test db

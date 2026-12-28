@@ -4,6 +4,8 @@
 //   best    which of `fields` to keep the best of
 //   counts  'wins' to count games won, or 'all' to count the games lost as well
 //   streak  true to count wins in a row
+// The database has its own copy of `fields`, in my_records() in supabase/migrations, so a new
+// field needs adding there too.
 JG.records = {
     fields: {
         time: { label: 'Best time', better: Math.min, format: ms => JG.timer.format(ms) },

@@ -35,47 +35,10 @@ The tables, access rules and functions live in `supabase/migrations/` as SQL fil
 |---|---|---|
 | `players` | account | our own ID, and a link to the Supabase user |
 | `results` | finished game | game, level, won or lost, time, moves, score |
-| `record_imports` | device's earlier records | totals from before the player signed in |
+| `record_imports` | game and level in a device's earlier records | totals from before the player signed in |
 | `saves` | saved item | a game in progress or a setting |
 
-```sql
-create table players (
-    id uuid primary key default gen_random_uuid(),
-    auth_user_id uuid not null unique references auth.users on delete cascade,
-    created_at timestamptz not null default now()
-);
-
-create table results (
-    id uuid primary key,                   -- made when the game starts, and kept in its save
-    player_id uuid not null references players on delete cascade,
-    game text not null,
-    level text not null default 'all',
-    won boolean,                           -- null for a draw, or a game without winners
-    is_counted boolean not null,           -- false when only the best values matter
-    stats jsonb not null default '{}',     -- time, moves, score and so on
-    finished_at timestamptz not null,
-    check (pg_column_size(stats) < 1000)
-);
-create index on results (player_id, game, level, finished_at);
-
-create table record_imports (
-    id uuid primary key,                   -- made once for each batch of guest records
-    player_id uuid not null references players on delete cascade,
-    records jsonb not null,
-    imported_at timestamptz not null default now(),
-    check (pg_column_size(records) < 50000)
-);
-
-create table saves (
-    player_id uuid not null references players on delete cascade,
-    key text not null,                     -- such as 'freecell.game' or 'appearance.theme'
-    data jsonb,                            -- null once a game is finished
-    revision integer not null default 1,   -- spots changes made on two devices
-    played_at timestamptz not null,        -- when it was last played, from the device
-    primary key (player_id, key),
-    check (pg_column_size(data) < 500000)
-);
-```
+The full definitions are in [`supabase/migrations`](../supabase/migrations). Results and imports are identified by the player and the ID together, so two accounts can never clash over one.
 
 **Why our own player ID?** Every other table points to `players.id`, not to Supabase's user table. When the backend changes, only the `auth_user_id` column has to change.
 
@@ -116,7 +79,7 @@ Adding up totals from several devices is where double counting creeps in. So the
 - A database function, `my_records()`, returns best values, wins and streaks.
 - The site shows the server's records plus anything still waiting, so a new win appears at once.
 
-**Records from before signing in** are only totals, so they can't be turned back into separate games. They're sent as one `record_imports` row. Its ID and a frozen copy of the records are saved in the browser first, so a retry sends exactly the same batch. They combine like this:
+**Records from before signing in** are only totals, so they can't be turned back into separate games. They're sent once, as a batch in `record_imports`. The batch's ID and a frozen copy of the records are saved in the browser first, so a retry sends exactly the same batch. They combine like this:
 
 | Record | How it combines |
 |---|---|
@@ -127,7 +90,7 @@ Adding up totals from several devices is where double counting creeps in. So the
 
 **2048 and Blackjack** update their best as you play instead of at the end. Each run gets one ID like any other game, but here a repeat **keeps the higher of each value**, so a late retry can't lower a best. A Blackjack run lasts until the chips run out.
 
-**Clear All Records** has to clear the account too, and will say so.
+**Clear All Records** has to clear the account too, and will say so. The time is remembered, so older results that an offline device sends later stay cleared.
 
 ## Syncing saved games and settings
 
@@ -146,8 +109,8 @@ Each step works on its own and can go live by itself.
 
 | Step | What gets built | Done when |
 |---|---|---|
-| **1. Tests** | Automated tests for the records code, run by GitHub Actions on every push | A broken record rule turns the check red |
-| **2. Database** | Tables, access rules and `my_records()`, running on your computer | Tests show one player can't read or change another's data |
+| **1. Tests** (built) | Automated tests for the records code, run by GitHub Actions on every push | A broken record rule turns the check red |
+| **2. Database** (built) | Tables, access rules and `my_records()`, running on your computer | Tests show one player can't read or change another's data |
 | **3. Sign-in** | Account page, Google sign-in, sign out, delete account, privacy page | You can sign in on the live site and delete the account again |
 | **4. Records** | Results list, sync, import of guest records | Two devices show the same totals, including after playing offline |
 | **5. Saves and settings** | Revisions, conflicts, periodic saving | A game started on a phone can be finished on a computer |
@@ -156,7 +119,7 @@ Each step works on its own and can go live by itself.
 
 These need your own accounts, so they're yours to do. Exact instructions come with each step.
 
-- **Step 2:** install Docker Desktop and the Supabase command line tool.
+- **Step 2:** install Docker Desktop.
 - **Step 3:** create the Supabase project, and a Google Cloud project with a sign-in client. Keep both passwords and the secret keys to yourself.
 - **Step 3:** add `https://forrest-s.github.io/just-games/account.html` to Supabase's allowed redirect addresses, plus the `localhost` address used for testing.
 - **Step 3:** read and approve the privacy page, since it's your promise to players.
