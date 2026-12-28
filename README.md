@@ -1,8 +1,43 @@
 # Just Games
 
-Free card, dice, board and puzzle games that run in your browser. There's nothing to install, no ads and no sign-up needed.
+[![Tests](https://github.com/forrest-s/just-games/actions/workflows/tests.yml/badge.svg)](https://github.com/forrest-s/just-games/actions/workflows/tests.yml)
+
+17 card, dice, board and puzzle games that run in your browser. There are no ads and no sign-up is needed. If you do sign in, your games and records follow you between devices.
 
 **[Play it here](https://forrest-s.github.io/just-games/)**
+
+![The home page, FreeCell in a dark theme, and 2048 on a phone](.github/images/screenshot.png)
+
+## How it's built
+
+| Part | Built with |
+|---|---|
+| Site | HTML, CSS and JavaScript, with no framework, libraries or build step |
+| API | Node, TypeScript and Express |
+| Database | PostgreSQL, with hand-written SQL |
+| Sign-in | Google, through OpenID Connect |
+| Hosting | GitHub Pages for the site, a Linux server for the API, and Neon for the database |
+| Tests | Node's test runner, on every push with GitHub Actions |
+
+```mermaid
+flowchart LR
+    B["Browser<br/>games and saves"] -- loads the site --> P["GitHub Pages"]
+    B -- "syncs, if signed in" --> C["Caddy<br/>HTTPS"]
+    subgraph VM["Linux server"]
+        C --> A["API<br/>Node and Express"]
+    end
+    A --> N[("PostgreSQL<br/>on Neon")]
+    A -- signing in --> G["Google"]
+```
+
+### Decisions worth explaining
+
+- **The browser comes first.** Games save on the device and sync in the background, so they never wait for the server and still work when it's down.
+- **Nothing is counted twice.** Each game gets a random ID when it starts. The server stores finished games, not totals, and works records and streaks out from them in [SQL](server/migrations/001_accounts.sql). A result sent again after a lost connection changes nothing.
+- **Devices don't overwrite each other.** Every save has a revision number, and a change based on an old one is turned down. The copy played most recently wins, but a game being played asks first.
+- **No passwords to protect.** Signing in uses Google, with PKCE between the site and the API and between the API and Google. The database only holds hashes of session tokens.
+- **One account can't use up the server.** There are limits on what each account can store and send, and saves are compressed in the browser, which makes them about 40 times smaller.
+- **No framework.** Each page only needs a few scripts, and the site opens straight from a folder. The cost is writing things a framework would provide, such as redrawing the board.
 
 ## Games
 
@@ -47,13 +82,13 @@ You can play all of these against the computer, or with 2 to 4 people sharing a 
 
 New to a game? Look for "How to play" below the board.
 
-Every game saves itself when you leave, so you can switch to another and pick it up again later. Saves stay in the browser you played in.
+Every game saves itself when you leave, so you can switch to another and pick it up again later. Without an account, saves stay in the browser you played in.
 
 The **Records** page keeps your best scores and times, and how many games you've won.
 
 ## Make it yours
 
-The **Appearance** menu at the top of every page changes the theme, card deck and dice, even in the middle of a game. Your choices are saved in your browser.
+The **Appearance** menu at the top of every page changes the theme, card deck and dice, even in the middle of a game. Your choices are saved too.
 
 ## Run it locally
 
@@ -66,6 +101,32 @@ python -m http.server 8000
 ```
 
 Then go to <http://localhost:8000>.
+
+### Accounts on your own computer
+
+A copy of the site on your own computer can't use the live accounts, but it can use its own. You need [Node 24](https://nodejs.org) and [Docker](https://www.docker.com), but no Google account, because a stand-in takes its place:
+
+```sh
+cd server
+npm install
+npm run db      # starts PostgreSQL
+npm run local   # starts the API
+```
+
+Then run the site from the main folder in another terminal, and open <http://localhost:8000/account.html>:
+
+```sh
+python -m http.server 8000
+```
+
+### Running it on a server
+
+[`server/deploy`](server/deploy) has what's needed to run the API on an Ubuntu server behind [Caddy](https://caddyserver.com), with the database on [Neon](https://neon.com). `update.sh` does the first install and every update:
+
+```sh
+sudo git clone https://github.com/forrest-s/just-games.git /opt/just-games
+sudo bash /opt/just-games/server/deploy/update.sh
+```
 
 ## How it's organized
 
@@ -92,40 +153,6 @@ server/                         the API and database for accounts, and their tes
 ```
 
 The scripts are ordinary `<script>` files rather than modules, so the site also works when opened straight from a folder.
-
-## Accounts
-
-Signing in is optional, and keeps records, games in progress and settings the same on every device. It isn't switched on for the live site yet.
-
-The site works from the browser's storage first and syncs in the background, so games never wait for the server. The API in `server/` is Node, TypeScript and Express, with PostgreSQL.
-
-- **Nothing is counted twice.** Each game gets a random ID when it starts. The server stores finished games, not totals, and works records and streaks out from them in [SQL](server/migrations/001_accounts.sql).
-- **Devices don't overwrite each other.** Every save has a revision number, and a change based on an old one is turned down. The copy played most recently wins, and a game being played asks first.
-- **Signing in** uses Google, with PKCE between the site and the API and between the API and Google. Only hashes of session tokens are stored.
-
-To try it on your own computer you need [Node 24](https://nodejs.org) and [Docker](https://www.docker.com), but no Google account, because a stand-in takes its place:
-
-```sh
-cd server
-npm install
-npm run db      # starts PostgreSQL
-npm run local   # starts the API
-```
-
-Then run the site from the main folder in another terminal, and open <http://localhost:8000/account.html>:
-
-```sh
-python -m http.server 8000
-```
-
-### Running it on a server
-
-[`server/deploy`](server/deploy) has what's needed to run the API on an Ubuntu server behind [Caddy](https://caddyserver.com), with the database on [Neon](https://neon.com). `update.sh` does the first install and every update:
-
-```sh
-sudo git clone https://github.com/forrest-s/just-games.git /opt/just-games
-sudo bash /opt/just-games/server/deploy/update.sh
-```
 
 ## Tests
 
@@ -161,6 +188,6 @@ The comments at the top of each shared file explain its options.
 
 ## Plans
 
+- Online Four in a Row, with the server checking every move
+- Leaderboards, once the server can check scores
 - More games
-- Accounts on the live site
-- Online play
