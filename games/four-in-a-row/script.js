@@ -13,6 +13,8 @@
     let opponent = ''; // 'easy', 'medium', 'hard' or 'person'
     let winLine = null;
     let computerTimer = null;
+    let isRecorded = false; // so undoing a finished game can't count it twice
+    let recordNote = '';
 
     const saved = JG.storage.get('four-in-a-row.opponent');
     if ([...opponents.options].some(option => option.value === saved)) opponents.value = saved;
@@ -41,19 +43,31 @@
 
     // ---- Playing ----
 
+    // One disc doesn't count as playing, and may only be the computer's.
+    const isPlaying = () => moves.length > 1 && !isOver();
+
     function newGame() {
+        if (cells.length > 0 && isPlaying()) addRecord(false); // giving up
         opponent = opponents.value;
         cells = Array(COLUMNS * ROWS).fill(0);
         moves = [];
         winLine = null;
+        isRecorded = false;
+        recordNote = '';
         next();
     }
 
-    const getState = () => (isOver() ? null : { opponent, starter, moves });
+    function addRecord(won) {
+        if (opponent === 'person' || isRecorded) return;
+        isRecorded = true;
+        recordNote = JG.records.add('four-in-a-row', { level: opponent, won });
+    }
+
+    const getState = () => (isOver() ? null : { opponent, starter, moves, isRecorded });
 
     function openGame(saved) {
         if (![...opponents.options].some(option => option.value === saved.opponent)) throw new Error('Unknown opponent');
-        ({ opponent, starter } = saved);
+        ({ opponent, starter, isRecorded = false } = saved);
         opponents.value = opponent;
         cells = Array(COLUMNS * ROWS).fill(0);
         moves = [];
@@ -71,6 +85,7 @@
         cells[cell] = player;
         moves.push(cell);
         winLine = winningLine(cells, cell) ?? null;
+        if (isOver()) addRecord(winLine ? player === 1 : null);
         next(opponent !== 'person' && player === 2 ? `Computer played column ${column + 1}. ` : '');
         slotAt(cell).firstChild.classList.add('dropped');
     }
@@ -78,7 +93,7 @@
     // Draws the board and gets the next turn going.
     function next(news = '') {
         clearTimeout(computerTimer);
-        if (winLine) message.textContent = `${nameOf(cells[winLine[0]])} won!`;
+        if (winLine) message.textContent = `${nameOf(cells[winLine[0]])} won! ${recordNote}`;
         else if (isOver()) message.textContent = "It's a draw.";
         else if (!isHumanTurn()) message.textContent = 'Computer is thinking...';
         else message.textContent = `${news}${opponent === 'person' ? `${nameOf(turn())}'s turn.` : 'Your turn.'}`;
@@ -93,6 +108,7 @@
         if (!canUndo()) return;
         do cells[moves.pop()] = 0; while (opponent !== 'person' && turn() !== 1);
         winLine = null;
+        recordNote = '';
         next();
     }
 
@@ -136,16 +152,14 @@
     // ---- Controls ----
 
     // The players take turns at going first.
-    // One disc isn't worth asking about, and may only be the computer's.
-    JG.onNewGame(document.getElementById('new-game'), () => moves.length > 1 && !isOver(), () => {
+    JG.onNewGame(document.getElementById('new-game'), isPlaying, () => {
         if (moves.length > 0) starter = 3 - starter;
         newGame();
     });
     undoButton.addEventListener('click', undo);
 
     opponents.addEventListener('change', () => {
-        const isPlaying = moves.length > 0 && !isOver();
-        if (isPlaying && !window.confirm('Changing your opponent starts a new game. Leave this one?')) {
+        if (isPlaying() && !window.confirm('Changing your opponent starts a new game. Leave this one?')) {
             opponents.value = opponent;
             return;
         }

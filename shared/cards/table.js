@@ -3,7 +3,8 @@
 // A game supplies its piles and rules, then calls start(); see games/freecell/script.js.
 //
 // The page needs elements with these ids: board, message, move-counter, new-game,
-// restart, undo, win-dialog and win-moves, plus finish if the game can finish itself.
+// restart, undo, win-dialog and win-moves, plus finish if the game can finish itself, and
+// time to show a clock.
 //
 // options:
 //   id              the game's id, used to save it
@@ -28,6 +29,8 @@
 //   finishStep()    when no card can go to a foundation, plays a move that helps,
 //                   or returns false if there is none
 //   onRender()      runs after the table is drawn
+//   level()         the level to keep records under, if the game has them
+//   resultValues()  more results for the records, besides the time and moves of a win
 JG.createCardTable = options => {
     const DRAG_DISTANCE = 6; // px the pointer must travel before a click becomes a drag
     const DOUBLE_CLICK = 400; // ms within which a second click in the same place is a double
@@ -55,6 +58,9 @@ JG.createCardTable = options => {
     let drag = null; // { pile, cards, startX, startY, active }
     let ignoreClick = false; // set when a drag ends, as the browser may also send a click
     let finishTimer = null;
+    let level; // the records this game counts towards
+    let isTimed = true; // false for a game saved before there were clocks
+    const timer = JG.timer.create(document.getElementById('time'));
 
     // ---- Setup ----
 
@@ -82,8 +88,20 @@ JG.createCardTable = options => {
     }
 
     function newGame() {
+        const note = history.length > 0 && !isWon() ? addRecord(false) : '';
         deck = JG.cards.shuffle(options.createDeck?.() ?? JG.cards.createDeck()).map(createCard);
         restart();
+        // Giving up can still set a record, such as fewest cards left.
+        if (note.includes('New record')) message.textContent = note;
+    }
+
+    function addRecord(won) {
+        const values = { ...options.resultValues?.() };
+        if (won) {
+            values.moves = history.length;
+            if (isTimed) values.time = timer.elapsed;
+        }
+        return JG.records.add(options.id, { level, won, values });
     }
 
     function restart() {
@@ -92,6 +110,9 @@ JG.createCardTable = options => {
         selected = null;
         lastSend = null;
         drag = null;
+        level = options.level?.();
+        isTimed = true;
+        timer.reset();
         for (const pile of piles) pile.cards = [];
         for (const card of deck) card.faceUp = true;
         options.deal(deck);
@@ -127,7 +148,9 @@ JG.createCardTable = options => {
         return {
             deck: deck.map(({ rank, suit }) => ({ rank, suit })),
             piles: pack(snapshot()),
-            history: history.map(pack)
+            history: history.map(pack),
+            level,
+            elapsed: isTimed ? timer.elapsed : null
         };
     }
 
@@ -140,6 +163,10 @@ JG.createCardTable = options => {
         }));
         history = saved.history.map(unpack);
         goBackTo(unpack(saved.piles));
+        level = saved.level ?? options.level?.();
+        isTimed = typeof saved.elapsed === 'number';
+        timer.reset(saved.elapsed ?? 0);
+        if (history.length > 0) timer.start();
         render();
     }
 
@@ -171,12 +198,15 @@ JG.createCardTable = options => {
     // Runs any change to the piles as one move that can be undone.
     function play(change) {
         history.push(snapshot());
+        timer.start();
         change();
         selected = null;
         render();
         if (isWon()) {
             stopFinishing();
+            timer.stop();
             document.getElementById('win-moves').textContent = history.length;
+            JG.records.show(winDialog, addRecord(true));
             winDialog.showModal();
         }
     }
@@ -478,6 +508,7 @@ JG.createCardTable = options => {
     return {
         piles, foundations, start, newGame, render, play, move, canMove, fitsOn, last,
         moveCount: () => history.length,
+        setLevel: to => { level = to; },
         say: text => { message.textContent = text; }
     };
 };

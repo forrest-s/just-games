@@ -13,6 +13,7 @@
         accepts: (to, [card]) => to.type === 'waste' && Math.abs(card.value - last(to).value) === 1,
         isWon: () => countLeft() === 0,
         hasMoves,
+        resultValues: () => ({ cardsLeft: countLeft() }),
         onClick: clickPile,
         onRender: showCounts
     });

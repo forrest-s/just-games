@@ -57,6 +57,7 @@
     // ---- Playing ----
 
     function newGame() {
+        if (guesses.length > 0 && !isOver) JG.records.add('five-letters', { won: false }); // giving up
         const words = JG.fiveLetterWords.filter(word => word !== answer);
         answer = words[Math.floor(Math.random() * words.length)];
         guesses = [];
@@ -125,17 +126,11 @@
 
     function finish(isWin) {
         isOver = true;
-        const stats = readStats();
-        stats.played++;
-        if (isWin) stats.won++;
-        stats.streak = isWin ? stats.streak + 1 : 0;
-        JG.storage.set('five-letters.stats', stats);
+        const note = JG.records.add('five-letters', { won: isWin, guesses: guesses.length });
         message.textContent = isWin
-            ? `You got it in ${guesses.length}!` : `The word was ${answer.toUpperCase()}.`;
+            ? `You got it in ${guesses.length}! ${note}` : `The word was ${answer.toUpperCase()}.`;
         newButton.focus();
     }
-
-    const readStats = () => ({ played: 0, won: 0, streak: 0, ...JG.storage.get('five-letters.stats') });
 
     // ---- Drawing ----
 
@@ -163,7 +158,7 @@
             key.setAttribute('aria-label', mark ? `${letter}, ${MARKS[mark]}` : letter);
         }
 
-        const { played, won, streak } = readStats();
+        const { played, won, streak } = JG.records.get('five-letters');
         statsLabel.textContent = played > 0 ? `Won ${won} of ${played}. Streak: ${streak}` : '';
     }
 

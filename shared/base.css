@@ -51,6 +51,22 @@ site-header {
     text-decoration: none;
 }
 
+.site-links {
+    display: flex;
+    gap: 0.5rem;
+}
+
+@media (max-width: 420px) {
+    .site-name {
+        font-size: 1.25rem;
+    }
+
+    .site-links .button-quiet {
+        padding: 0.45rem 0.7rem;
+        font-size: 0.9rem;
+    }
+}
+
 /* Buttons and form controls */
 .button,
 .button-quiet {
@@ -219,6 +235,12 @@ select {
 
 .win-dialog .button {
     margin-top: 1rem;
+}
+
+.record-note {
+    max-width: 20rem;
+    margin: 0.5rem auto 0;
+    font-weight: 600;
 }
 
 /* Page layout */

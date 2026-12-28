@@ -73,21 +73,28 @@ JG.createDiceGame = options => {
         JG.storage.keepGame(`${options.id}.game`, {
             newGame: backToSetup,
             open(saved) {
-                ({ players, current } = saved);
+                ({ players, current, firstState = '' } = saved);
                 options.setState(saved.state);
                 showBoard();
                 say(saved.message);
                 update();
             },
             getState: () => (isPlaying
-                ? { players, current, message: message.textContent, state: options.getState() } : null)
+                ? { players, current, firstState, message: message.textContent, state: options.getState() } : null)
         });
     }
 
     const hasMoved = () => JSON.stringify(options.getState()) !== firstState;
 
+    // Adds the game to the records, if it was played alone or against the computer.
+    function addRecord(won, values) {
+        if (players[0].name !== 'You') return '';
+        return JG.records.add(options.id, { won: players.length > 1 ? won : undefined, values });
+    }
+
     function backToSetup() {
         clearTimeout(computerTimer);
+        if (isPlaying && hasMoved()) addRecord(false); // giving up
         isPlaying = false;
         setup.hidden = false;
         board.hidden = true;
@@ -129,6 +136,9 @@ JG.createDiceGame = options => {
         document.getElementById('result').textContent = result;
         document.getElementById('final-scores').textContent = players.length === 1
             ? '' : players.map(player => `${player.name}: ${scoreText(player)}`).join(', ');
+        const { score } = players[0];
+        const isTie = scores.every(other => other === score);
+        JG.records.show(winDialog, addRecord(isTie ? null : score === best, { score, lowScore: score }));
         render();
         winDialog.showModal();
     }

@@ -22,6 +22,7 @@
         hasMoves,
         canFinish,
         finishStep: drawNextPlayable,
+        level: () => drawSelect.value,
         onRender
     });
     const { piles, foundations, play, canMove, fitsOn, last } = table;
@@ -143,6 +144,8 @@
 
     drawSelect.addEventListener('change', () => {
         JG.storage.set('solitaire.draw', drawCount());
+        // A game with any easier drawing in it counts as draw one.
+        if (drawCount() === 1 || table.moveCount() === 0) table.setLevel(drawSelect.value);
         table.render();
     });
 

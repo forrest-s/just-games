@@ -13,7 +13,7 @@
     const levelSelect = document.getElementById('level');
     const flagButton = document.getElementById('flag-mode');
     const winDialog = document.getElementById('win-dialog');
-    const timer = JG.puzzle.createTimer(document.getElementById('time'));
+    const timer = JG.timer.create(document.getElementById('time'));
 
     let level = null;
     let columns = 0;
@@ -29,6 +29,7 @@
     // ---- Setup ----
 
     function newGame() {
+        if (phase === 'playing') JG.records.add('minesweeper', { level, won: false }); // giving up
         level = levelSelect.value;
         ({ columns, rows, mines: mineCount } = LEVELS[level]);
         // On a narrow screen a wide board fits better on its side.
@@ -170,12 +171,15 @@
         timer.stop();
         for (const cell of cells) if (cell.isMine) cell.isFlagged = true;
         renderAll();
-        document.getElementById('win-time').textContent = JG.puzzle.formatTime(timer.elapsed);
+        document.getElementById('win-time').textContent = JG.timer.format(timer.elapsed);
+        JG.records.show(winDialog,
+            JG.records.add('minesweeper', { level, won: true, values: { time: timer.elapsed } }));
         winDialog.showModal();
     }
 
     function lose(hit) {
         phase = 'lost';
+        JG.records.add('minesweeper', { level, won: false });
         timer.stop();
         cells.forEach((_, i) => renderCell(i));
         for (const i of hit) cells[i].element.classList.add('hit');

@@ -26,6 +26,7 @@
         afterMove: tidy,
         isWon: () => donePiles.every(pile => pile.cards.length > 0),
         hasMoves,
+        level: () => suitCount,
         onClick: clickPile,
         onRender: labelStock
     });

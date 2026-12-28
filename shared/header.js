@@ -4,7 +4,10 @@ customElements.define('site-header', class extends HTMLElement {
         this.innerHTML = `
             <header class="site-header">
                 <a class="site-name" href="${JG.root}index.html">Just Games</a>
-                <button type="button" class="button-quiet" popovertarget="appearance-menu">Appearance</button>
+                <nav class="site-links">
+                    <a class="button-quiet" href="${JG.root}records.html">Records</a>
+                    <button type="button" class="button-quiet" popovertarget="appearance-menu">Appearance</button>
+                </nav>
             </header>
             <div id="appearance-menu" class="appearance-menu" popover></div>`;
 

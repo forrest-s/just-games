@@ -17,6 +17,8 @@
     let moveCount = 0;
     let cardsLeft = 0;
     let flipped = []; // up to two { card, element }
+    let isTimed = true; // false for a game saved before there was a clock
+    const timer = JG.timer.create(document.getElementById('time'));
     let hideTimer = null; // set while a wrong pair is showing
 
     document.getElementById('start-button').addEventListener('click', startGame);
@@ -38,6 +40,8 @@
         deck = cards;
         cardsLeft = deck.length;
         gameContainer.replaceChildren(...deck.map(createCard));
+        isTimed = true;
+        timer.reset();
     }
 
     function getState() {
@@ -49,7 +53,8 @@
             flipped: flipped.map(({ element }) => elements.indexOf(element)),
             playerCount: players.length,
             currentPlayer,
-            moveCount
+            moveCount,
+            elapsed: isTimed ? timer.elapsed : null
         };
     }
 
@@ -72,6 +77,9 @@
             return { card: deck[i], element: elements[i] };
         });
         if (flipped.length === 2) hideTimer = setTimeout(hidePair, MISMATCH_DELAY);
+        isTimed = typeof saved.elapsed === 'number';
+        timer.reset(saved.elapsed ?? 0);
+        if (saved.moveCount > 0 || flipped.length > 0) timer.start();
         setMoves(saved.moveCount);
         setCurrentPlayer(saved.currentPlayer);
         showBoard(true);
@@ -85,6 +93,7 @@
     function resetGame() {
         clearTimeout(hideTimer);
         hideTimer = null;
+        timer.reset();
         flipped = [];
         players = [];
         scoreboard.replaceChildren();
@@ -127,6 +136,7 @@
     function flipCard(card, element) {
         if (hideTimer !== null || flipped.some(other => other.element === element)) return;
 
+        timer.start();
         JG.cards.setFaceUp(element, card, true);
         flipped.push({ card, element });
         if (flipped.length < 2) return;
@@ -163,6 +173,9 @@
         document.getElementById('winner-name').textContent = winners.map(player => player.name).join(', ');
         document.getElementById('matches-count').textContent = best;
         document.getElementById('turns-count').textContent = moveCount;
+        timer.stop();
+        const values = { moves: moveCount, time: isTimed ? timer.elapsed : undefined };
+        JG.records.show(winDialog, players.length === 1 ? JG.records.add('memory', { values }) : '');
         winDialog.showModal();
     }
 

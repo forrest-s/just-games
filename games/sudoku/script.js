@@ -10,7 +10,7 @@
     const notesButton = document.getElementById('notes');
     const checkButton = document.getElementById('check');
     const winDialog = document.getElementById('win-dialog');
-    const timer = JG.puzzle.createTimer(document.getElementById('time'));
+    const timer = JG.timer.create(document.getElementById('time'));
 
     let game = null; // { level, puzzle, solution, values, notes } with notes as bits
     let history = []; // { values, notes } before each change
@@ -98,7 +98,9 @@
         render();
         save();
         if (isDone()) {
-            document.getElementById('win-time').textContent = JG.puzzle.formatTime(timer.elapsed);
+            document.getElementById('win-time').textContent = JG.timer.format(timer.elapsed);
+            JG.records.show(winDialog,
+                JG.records.add('sudoku', { level: game.level, won: true, values: { time: timer.elapsed } }));
             winDialog.showModal();
         }
     }

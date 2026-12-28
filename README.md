@@ -49,6 +49,8 @@ New to a game? Look for "How to play" below the board.
 
 Every game saves itself when you leave, so you can switch to another and pick it up again later. Saves stay in the browser you played in.
 
+The **Records** page keeps your best scores and times, and how many games you've won.
+
 ## Make it yours
 
 The **Appearance** menu at the top of every page changes the theme, card deck and dice, even in the middle of a game. Your choices are saved in your browser.
@@ -69,6 +71,7 @@ Then go to <http://localhost:8000>.
 
 ```
 index.html, home.js, home.css   the home page
+records.*                       the Records page
 games/<id>/                     one folder for each game
 shared/
   games.js                      the list of games, which the home page is built from
@@ -76,7 +79,9 @@ shared/
   themes.js                     site themes
   appearance.js, header.js      the Appearance menu and site header
   base.css                      styles used on every page
-  puzzle.js                     timer and grid helpers for puzzles
+  records.js                    best scores, times and wins for every game
+  timer.js                      the clock for games that record a time
+  puzzle.js                     grid helpers for puzzles
   cards/                        cards, decks, and the table used by solitaire-style games
   dice/                         dice, dice styles, and turns and scores for dice games
 ```
@@ -91,6 +96,7 @@ The scripts are ordinary `<script>` files rather than modules, so the site also 
 
 1. Create `games/<id>/index.html`. The easiest way is to copy a similar game's page.
 2. Add an entry to [`shared/games.js`](shared/games.js) to put it on the home page.
+3. To keep records, add it to [`shared/records.js`](shared/records.js) and call `JG.records.add()` when a game ends.
 
 Much of the work may already be done:
 
@@ -98,11 +104,12 @@ Much of the work may already be done:
 |---|---|---|
 | Solitaire-style card game | [`shared/cards/table.js`](shared/cards/table.js) handles dragging, clicking, undo and winning | [Golf](games/golf/script.js) |
 | Turn-based dice game | [`shared/dice/game.js`](shared/dice/game.js) handles players, turns, scores and the computer's pauses | [Pig](games/pig/script.js) |
-| Grid puzzle | [`shared/puzzle.js`](shared/puzzle.js) has a timer and arrow key movement | [Minesweeper](games/minesweeper/script.js) |
+| Grid puzzle | [`shared/puzzle.js`](shared/puzzle.js) has arrow key movement and the difficulty menu's check | [Minesweeper](games/minesweeper/script.js) |
 
 The comments at the top of each shared file explain its options.
 
 ## Plans
 
 - More games
-- Accounts and saved scores
+- Accounts, so games and records follow you between devices
+- Online play

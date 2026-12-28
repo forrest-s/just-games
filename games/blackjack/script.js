@@ -94,6 +94,7 @@
             shoe = JG.cards.shuffle(Array.from({ length: DECKS }, () => JG.cards.createDeck()).flat());
         }
         const bet = Number(betSelect.value);
+        JG.records.add('blackjack', { values: { chips } });
         setChips(chips - bet);
         const cards = [draw()];
         dealer = [draw()];
@@ -201,6 +202,7 @@
             change += hand.bet * (returned - 1);
         }
         setChips(chips + paid);
+        JG.records.add('blackjack', { values: { chips } });
         phase = 'bet';
 
         let news = '';

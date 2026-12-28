@@ -28,7 +28,6 @@
 
     let grid = []; // a tile { value, element } or null for each cell
     let score = 0;
-    let best = JG.storage.get('2048.best', 0);
     let history = []; // { values, score } before each move
 
     for (let i = 0; i < SIZE * SIZE; i++) {
@@ -141,7 +140,9 @@
             tile.element.dataset.digits = String(tile.value).length;
         });
 
-        best = Math.max(best, score);
+        // Kept up to date as you play, since a game can go on for days.
+        if (score > 0) JG.records.add('2048', { values: { score, tile: Math.max(...values()) } });
+        const best = JG.records.get('2048').best.score ?? 0;
         scoreLabel.textContent = score.toLocaleString('en-US');
         bestLabel.textContent = best.toLocaleString('en-US');
         undoButton.disabled = history.length === 0;
@@ -149,7 +150,6 @@
             `Row ${i + 1}: ${line.map(cell => grid[cell]?.value ?? 'empty').join(', ')}`).join('. ')}`);
         message.textContent = canMove() ? '' : 'No moves left. Undo or start a new game.';
 
-        JG.storage.set('2048.best', best);
         JG.storage.set('2048.game', { values: values(), score });
     }
 
