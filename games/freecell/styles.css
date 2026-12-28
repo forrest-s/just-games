@@ -1,4 +1,14 @@
 /* The rest of the layout is in shared/cards/table.css. */
 .board {
     --columns: 8;
+    --squeeze: calc(var(--gap) * 0.7);
 }
+
+/* The suit piles bunch up to the left and the free cells to the right,
+   which leaves a wide gap between the two groups. */
+.pile:nth-child(2) { left: calc(-1 * var(--squeeze)); }
+.pile:nth-child(3) { left: calc(-2 * var(--squeeze)); }
+.pile:nth-child(4) { left: calc(-3 * var(--squeeze)); }
+.pile:nth-child(5) { left: calc(3 * var(--squeeze)); }
+.pile:nth-child(6) { left: calc(2 * var(--squeeze)); }
+.pile:nth-child(7) { left: var(--squeeze); }

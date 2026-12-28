@@ -7,11 +7,12 @@
 .board {
     --gap: 10px;
     --pad: 14px;
+    --side: var(--pad);
     /* Fill the width, but no larger than the window's height comfortably allows. */
     --card-w: min(
         92px,
         max(60px, (100dvh - 310px) / 7),
-        (100cqw - 2 * var(--pad) - (var(--columns) - 1) * var(--gap)) / var(--columns)
+        (100cqw - 2 * var(--side) - (var(--columns) - 1) * var(--gap)) / var(--columns)
     );
     /* How much of a covered card shows, relative to card width. */
     --fan: 0.38;
@@ -22,7 +23,7 @@
     gap: calc(var(--gap) * 1.6) var(--gap);
     width: max-content;
     margin: 0 auto;
-    padding: var(--pad);
+    padding: var(--pad) var(--side);
     border-radius: 12px;
     background: var(--board);
     user-select: none;
@@ -95,10 +96,18 @@
     cursor: grabbing;
 }
 
+/* Phones: the board fills the width of the screen, with a sliver of space at the sides. */
 @media (max-width: 640px) {
+    .board-area {
+        margin: 0 calc(-1 * var(--page-side));
+        background: var(--board);
+    }
+
     .board {
         --gap: 4px;
         --pad: 6px;
+        --side: 5px;
+        border-radius: 0;
         --fan: 0.5;
         --min-fan: 0.48;
         --down-fan: 0.2;

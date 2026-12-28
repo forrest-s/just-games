@@ -49,6 +49,21 @@
         next();
     }
 
+    const getState = () => (isOver() ? null : { opponent, starter, moves });
+
+    function openGame(saved) {
+        if (![...opponents.options].some(option => option.value === saved.opponent)) throw new Error('Unknown opponent');
+        ({ opponent, starter } = saved);
+        opponents.value = opponent;
+        cells = Array(COLUMNS * ROWS).fill(0);
+        moves = [];
+        for (const cell of saved.moves) {
+            cells[cell] = turn();
+            moves.push(cell);
+        }
+        next();
+    }
+
     function play(column) {
         const cell = landing(cells, column);
         if (cell < 0) return;
@@ -121,7 +136,8 @@
     // ---- Controls ----
 
     // The players take turns at going first.
-    document.getElementById('new-game').addEventListener('click', () => {
+    // One disc isn't worth asking about, and may only be the computer's.
+    JG.onNewGame(document.getElementById('new-game'), () => moves.length > 1 && !isOver(), () => {
         if (moves.length > 0) starter = 3 - starter;
         newGame();
     });
@@ -146,5 +162,5 @@
         event.preventDefault();
     });
 
-    newGame();
+    JG.storage.keepGame('four-in-a-row.game', { open: openGame, newGame, getState });
 })();

@@ -12,6 +12,7 @@
     const winDialog = document.getElementById('win-dialog');
 
     let players = []; // { name, matches, scoreElement }
+    let deck = []; // the cards in the order they lie on the board
     let currentPlayer = 0;
     let moveCount = 0;
     let cardsLeft = 0;
@@ -19,21 +20,66 @@
     let hideTimer = null; // set while a wrong pair is showing
 
     document.getElementById('start-button').addEventListener('click', startGame);
-    document.getElementById('reset-game').addEventListener('click', resetGame);
+    JG.onNewGame(document.getElementById('reset-game'), () => moveCount > 0 && cardsLeft > 0, resetGame);
     document.getElementById('close-dialog-button').addEventListener('click', () => winDialog.close());
     winDialog.addEventListener('close', resetGame); // also covers the Escape key
 
     function startGame() {
-        players = PLAYER_NAMES.slice(0, Number(playerSelect.value)).map(createPlayer);
-        scoreboard.replaceChildren(...players.map(player => player.scoreElement.parentElement));
-
-        const deck = JG.cards.shuffle(JG.cards.createDeck({ jokers: 2 }));
-        cardsLeft = deck.length;
-        gameContainer.replaceChildren(...deck.map(createCard));
+        setUp(Number(playerSelect.value), JG.cards.shuffle(JG.cards.createDeck({ jokers: 2 })));
 
         setMoves(0);
         setCurrentPlayer(0);
         showBoard(true);
+    }
+
+    function setUp(playerCount, cards) {
+        players = PLAYER_NAMES.slice(0, playerCount).map(createPlayer);
+        scoreboard.replaceChildren(...players.map(player => player.scoreElement.parentElement));
+        deck = cards;
+        cardsLeft = deck.length;
+        gameContainer.replaceChildren(...deck.map(createCard));
+    }
+
+    function getState() {
+        if (players.length === 0 || cardsLeft === 0) return null;
+        const elements = [...gameContainer.children];
+        return {
+            deck,
+            owners: elements.map(element => Number(element.dataset.player ?? 0)), // 0 if not found yet
+            flipped: flipped.map(({ element }) => elements.indexOf(element)),
+            playerCount: players.length,
+            currentPlayer,
+            moveCount
+        };
+    }
+
+    function openGame(saved) {
+        setUp(saved.playerCount, saved.deck);
+        const elements = [...gameContainer.children];
+        const turnUp = i => JG.cards.setFaceUp(elements[i], deck[i], true);
+        saved.owners.forEach((owner, i) => {
+            if (owner === 0) return;
+            turnUp(i);
+            markFound(elements[i], owner - 1);
+            cardsLeft--;
+        });
+        players.forEach((player, i) => {
+            player.matches = saved.owners.filter(owner => owner === i + 1).length / 2;
+            player.scoreElement.textContent = player.matches;
+        });
+        flipped = saved.flipped.map(i => {
+            turnUp(i);
+            return { card: deck[i], element: elements[i] };
+        });
+        if (flipped.length === 2) hideTimer = setTimeout(hidePair, MISMATCH_DELAY);
+        setMoves(saved.moveCount);
+        setCurrentPlayer(saved.currentPlayer);
+        showBoard(true);
+    }
+
+    function markFound(element, player) {
+        element.dataset.player = player + 1;
+        element.disabled = true;
     }
 
     function resetGame() {
@@ -94,10 +140,7 @@
     }
 
     function keepPair() {
-        for (const { element } of flipped) {
-            element.dataset.player = currentPlayer + 1;
-            element.disabled = true;
-        }
+        for (const { element } of flipped) markFound(element, currentPlayer);
         flipped = [];
         cardsLeft -= 2;
 
@@ -122,4 +165,6 @@
         document.getElementById('turns-count').textContent = moveCount;
         winDialog.showModal();
     }
+
+    JG.storage.keepGame('memory.game', { open: openGame, newGame: resetGame, getState });
 })();

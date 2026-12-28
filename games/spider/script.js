@@ -12,6 +12,7 @@
     suitSelect.value = suitCount;
 
     const table = JG.createCardTable({
+        id: 'spider',
         piles: [
             { type: 'stock', label: 'Stock' },
             ...Array.from({ length: 8 }, (_, i) => ({ type: 'done', label: `Finished run ${i + 1}` })),
@@ -21,6 +22,7 @@
         deal,
         pickUp,
         accepts,
+        clickTargets,
         afterMove: tidy,
         isWon: () => donePiles.every(pile => pile.cards.length > 0),
         hasMoves,
@@ -60,6 +62,18 @@
     function accepts(to, cards) {
         if (to.type !== 'column') return false;
         return to.cards.length === 0 || cards[0].value === last(to).value - 1;
+    }
+
+    // Where a click sends cards: onto the same suit, then another suit, then an empty
+    // column. Moving a whole column to an empty one is left out, as it changes nothing.
+    function clickTargets(from, cards) {
+        const isSameSuit = pile => pile.cards.length > 0 && last(pile).suit === cards[0].suit;
+        const isWholeColumn = cards.length === from.cards.length;
+        return [
+            ...columns.filter(isSameSuit),
+            ...columns.filter(pile => pile.cards.length > 0 && !isSameSuit(pile)),
+            ...(isWholeColumn ? [] : columns.filter(pile => pile.cards.length === 0))
+        ];
     }
 
     // Takes finished runs off the board and turns over any card left uncovered.
@@ -125,5 +139,5 @@
         table.newGame();
     });
 
-    table.newGame();
+    table.start();
 })();

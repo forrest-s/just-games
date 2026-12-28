@@ -36,7 +36,14 @@
         onTurn,
         turnNote: () => (finisher === null ? '' : `Last chance to beat ${format(bestScore())}!`),
         computerStep,
-        render
+        render,
+        getState: () => ({ phase, turnPoints, finisher, dice: JG.dice.getState(dice) }),
+        setState(state) {
+            ({ phase, turnPoints, finisher } = state);
+            JG.dice.setState(dice, state.dice);
+            // The computer picks its dice again.
+            if (!game.isHuman) for (const die of inState('selected')) die.state = 'free';
+        }
     });
     const { say, format } = game;
 
@@ -216,4 +223,6 @@
         endTurn(`${game.player.name} scored nothing.`);
     });
     bankButton.addEventListener('click', bank);
+
+    game.resume();
 })();

@@ -35,7 +35,24 @@
         lowestWins: true,
         soloResult: ({ score }) => (score === 0 ? 'You shut the box!' : `You finished with ${score}.`),
         computerStep,
-        render
+        render,
+        getState: () => ({
+            phase,
+            total,
+            tiles: tiles.map(tile => tile.state),
+            dice: JG.dice.getState(dice),
+            isOneDie: dice[1].element.hidden
+        }),
+        setState(state) {
+            ({ phase, total } = state);
+            tiles.forEach((tile, i) => {
+                tile.state = state.tiles[i];
+                // The computer picks its tiles again.
+                if (!game.isHuman && tile.state === 'selected') tile.state = 'open';
+            });
+            JG.dice.setState(dice, state.dice);
+            dice[1].element.hidden = state.isOneDie;
+        }
     });
 
     // ---- Tiles ----
@@ -177,4 +194,6 @@
 
     rollButton.addEventListener('click', () => (phase === 'over' ? endTurn() : roll(2)));
     rollOneButton.addEventListener('click', () => roll(1));
+
+    game.resume();
 })();

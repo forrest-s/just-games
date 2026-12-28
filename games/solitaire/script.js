@@ -6,6 +6,7 @@
     topOnly.checked = JG.storage.get('solitaire.topOnly') === true;
 
     const table = JG.createCardTable({
+        id: 'solitaire',
         piles: [
             { type: 'stock', label: 'Stock', slotText: '↻' },
             { type: 'waste', label: 'Drawn cards' },
@@ -150,5 +151,5 @@
         onRender();
     });
 
-    table.newGame();
+    table.start();
 })();

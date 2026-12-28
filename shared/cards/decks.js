@@ -57,6 +57,71 @@ JG.appearance.register({
                 '--suit-spades': '#f1f4fa',
                 '--suit-clubs': '#f1f4fa'
             }
+        },
+        {
+            id: 'harlequin',
+            name: 'Harlequin',
+            vars: {
+                '--card-back': 'conic-gradient(from 45deg, #2d4a8a 25%, #9dbbee 0 50%, #2d4a8a 0 75%, #9dbbee 0) 0 0 / 16px 16px',
+                '--card-face': '#ffffff',
+                '--card-edge': '#c3cbdb',
+                '--suit-hearts': '#c8242f',
+                '--suit-diamonds': '#c8242f',
+                '--suit-spades': '#1b2747',
+                '--suit-clubs': '#1b2747'
+            }
+        },
+        {
+            id: 'sunburst',
+            name: 'Sunburst',
+            vars: {
+                '--card-back': 'repeating-conic-gradient(#d9480f 0 15deg, #ffd8a8 0 30deg)',
+                '--card-face': '#fffdf8',
+                '--card-edge': '#dccdb8',
+                '--suit-hearts': '#c92a1a',
+                '--suit-diamonds': '#c92a1a',
+                '--suit-spades': '#2e2620',
+                '--suit-clubs': '#2e2620'
+            }
+        },
+        {
+            id: 'gingham',
+            name: 'Gingham',
+            vars: {
+                '--card-back': 'linear-gradient(90deg, #d6336c88 50%, #0000 0) 0 0 / 12px 12px, linear-gradient(#d6336c88 50%, #0000 0) 0 0 / 12px 12px, #fff0f5',
+                '--card-face': '#ffffff',
+                '--card-edge': '#dfc3ce',
+                '--suit-hearts': '#c2255c',
+                '--suit-diamonds': '#c2255c',
+                '--suit-spades': '#3a2430',
+                '--suit-clubs': '#3a2430'
+            }
+        },
+        {
+            id: 'parchment',
+            name: 'Parchment',
+            vars: {
+                '--card-back': 'repeating-radial-gradient(circle, #7a4a2b 0 4px, #e3c79a 4px 8px)',
+                '--card-face': '#f7ecd2',
+                '--card-edge': '#c9b48a',
+                '--suit-hearts': '#a32a1e',
+                '--suit-diamonds': '#a32a1e',
+                '--suit-spades': '#33261a',
+                '--suit-clubs': '#33261a'
+            }
+        },
+        {
+            id: 'neon',
+            name: 'Neon',
+            vars: {
+                '--card-back': 'linear-gradient(#5ee0f0 1px, #0000 0) 0 0 / 9px 9px, linear-gradient(90deg, #ff5c9a 1px, #0000 0) 0 0 / 9px 9px, #0d0f16',
+                '--card-face': '#0d0f16',
+                '--card-edge': '#5a6480',
+                '--suit-hearts': '#ff6f9c',
+                '--suit-diamonds': '#ffb347',
+                '--suit-spades': '#8ed8ff',
+                '--suit-clubs': '#6ff2a0'
+            }
         }
     ]
 });

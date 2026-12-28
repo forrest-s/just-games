@@ -35,6 +35,12 @@
         if (columns > rows && window.matchMedia('(max-width: 640px)').matches) [columns, rows] = [rows, columns];
 
         phase = 'ready';
+        createCells();
+        timer.reset();
+        renderAll();
+    }
+
+    function createCells() {
         cells = Array.from({ length: columns * rows }, () => {
             const element = document.createElement('button');
             element.type = 'button';
@@ -46,9 +52,35 @@
         grid.style.setProperty('--columns', columns);
         grid.replaceChildren(...cells.map(cell => cell.element));
         message.textContent = '';
-        timer.reset();
-        cells.forEach((_, i) => renderCell(i));
-        renderCount();
+    }
+
+    function getState() {
+        if (phase !== 'playing') return null;
+        const listOf = key => [...cells.keys()].filter(i => cells[i][key]);
+        return {
+            level,
+            columns,
+            rows,
+            mines: listOf('isMine'),
+            open: listOf('isOpen'),
+            flagged: listOf('isFlagged'),
+            elapsed: timer.elapsed
+        };
+    }
+
+    function openGame(saved) {
+        ({ level, columns, rows } = saved);
+        mineCount = LEVELS[level].mines;
+        levelSelect.value = level;
+        createCells();
+        for (const i of saved.mines) cells[i].isMine = true;
+        for (const i of saved.open) cells[i].isOpen = true;
+        for (const i of saved.flagged) cells[i].isFlagged = true;
+        countNear();
+        phase = 'playing';
+        timer.reset(saved.elapsed);
+        timer.start();
+        renderAll();
     }
 
     function neighbours(index) {
@@ -72,6 +104,10 @@
             [places[i], places[j]] = [places[j], places[i]];
             cells[places[i]].isMine = true;
         }
+        countNear();
+    }
+
+    function countNear() {
         cells.forEach((cell, i) => {
             cell.near = neighbours(i).filter(other => cells[other].isMine).length;
         });
@@ -133,8 +169,7 @@
         phase = 'won';
         timer.stop();
         for (const cell of cells) if (cell.isMine) cell.isFlagged = true;
-        cells.forEach((_, i) => renderCell(i));
-        renderCount();
+        renderAll();
         document.getElementById('win-time').textContent = JG.puzzle.formatTime(timer.elapsed);
         winDialog.showModal();
     }
@@ -148,6 +183,11 @@
     }
 
     // ---- Drawing ----
+
+    function renderAll() {
+        cells.forEach((_, i) => renderCell(i));
+        renderCount();
+    }
 
     function renderCell(index) {
         const { isMine, near, isOpen, isFlagged, element } = cells[index];
@@ -244,7 +284,7 @@
         flagButton.setAttribute('aria-pressed', isFlagging);
         flagButton.textContent = `Flag Mode: ${isFlagging ? 'On' : 'Off'}`;
     });
-    document.getElementById('new-game').addEventListener('click', newGame);
+    JG.onNewGame(document.getElementById('new-game'), () => phase === 'playing', newGame);
     // This can arrive late, so check that a new game hasn't been started already.
     winDialog.addEventListener('close', () => { if (phase === 'won') newGame(); });
     levelSelect.addEventListener('change', () => {
@@ -253,5 +293,5 @@
         newGame();
     });
 
-    newGame();
+    JG.storage.keepGame('minesweeper.game', { open: openGame, newGame, getState });
 })();

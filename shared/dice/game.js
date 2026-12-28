@@ -1,17 +1,20 @@
 // The parts every turn-based dice game shares: choosing who plays, the scoreboard,
 // whose turn it is, the computer's pauses and the result.
-// A game supplies its rules and buttons; see games/pig/script.js for a short one.
+// A game supplies its rules and buttons, then calls resume(); see games/pig/script.js for
+// a short one.
 //
 // The page needs elements with these ids: setup, opponents (a select whose values are
 // 'computer' or a number of players), start, game, message, roll, new-game, win-dialog,
 // result and final-scores, plus scoreboard if the game doesn't show scores itself.
 //
 // options:
-//   id              the game's id, used to remember the choice of players
+//   id              the game's id, used to save it and the choice of players
 //   onTurn()        gets ready for the current player's turn
 //   render()        draws the game's own dice and buttons
 //   computerStep()  the computer's next action, run after a pause whenever the game is
 //                   drawn with update() on its turn
+//   getState()      the game's own details to save, besides the players and the message
+//   setState(state) puts them back. The computer's turn carries on from computerStep().
 // optional:
 //   onStart()       gets ready for a new game
 //   newPlayer()     extra properties for each player
@@ -33,6 +36,8 @@ JG.createDiceGame = options => {
     let players = []; // { name, isComputer, score }
     let current = 0;
     let computerTimer = null;
+    let isPlaying = false; // from the start until there is a result
+    let firstState = ''; // the game before anyone has rolled
 
     const format = points => points.toLocaleString('en-US');
     const scoreText = player => options.scoreText?.(player) ?? format(player.score);
@@ -50,15 +55,40 @@ JG.createDiceGame = options => {
         JG.storage.set(`${options.id}.players`, opponents.value);
         players = namesFor(opponents.value).map(name =>
             ({ name, isComputer: name === 'Computer', score: 0, ...options.newPlayer?.() }));
-        setup.hidden = true;
-        board.hidden = false;
+        showBoard();
         options.onStart?.();
         startTurn(0);
+        firstState = JSON.stringify(options.getState());
         rollButton.focus();
     }
 
+    function showBoard() {
+        isPlaying = true;
+        setup.hidden = true;
+        board.hidden = false;
+    }
+
+    // Carries on with the saved game, if there is one.
+    function resume() {
+        JG.storage.keepGame(`${options.id}.game`, {
+            newGame: backToSetup,
+            open(saved) {
+                ({ players, current } = saved);
+                options.setState(saved.state);
+                showBoard();
+                say(saved.message);
+                update();
+            },
+            getState: () => (isPlaying
+                ? { players, current, message: message.textContent, state: options.getState() } : null)
+        });
+    }
+
+    const hasMoved = () => JSON.stringify(options.getState()) !== firstState;
+
     function backToSetup() {
         clearTimeout(computerTimer);
+        isPlaying = false;
         setup.hidden = false;
         board.hidden = true;
     }
@@ -90,6 +120,7 @@ JG.createDiceGame = options => {
 
     function showResult() {
         clearTimeout(computerTimer);
+        isPlaying = false;
         const scores = players.map(player => player.score);
         const best = options.lowestWins ? Math.min(...scores) : Math.max(...scores);
         const winners = players.filter(player => player.score === best).map(player => player.name).join(' and ');
@@ -127,7 +158,7 @@ JG.createDiceGame = options => {
     if ([...opponents.options].some(option => option.value === savedPlayers)) opponents.value = savedPlayers;
 
     document.getElementById('start').addEventListener('click', start);
-    document.getElementById('new-game').addEventListener('click', backToSetup);
+    JG.onNewGame(document.getElementById('new-game'), () => isPlaying && hasMoved(), backToSetup);
     winDialog.addEventListener('close', backToSetup);
 
     return {
@@ -135,6 +166,6 @@ JG.createDiceGame = options => {
         get player() { return players[current]; },
         get current() { return current; },
         get isHuman() { return !players[current].isComputer; },
-        startTurn, nextIndex, render, update, think, showResult, say, format
+        resume, startTurn, nextIndex, render, update, think, showResult, say, format
     };
 };

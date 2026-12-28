@@ -42,6 +42,36 @@
         render();
     }
 
+    function getState() {
+        if (isOver()) return null;
+        return {
+            rounds,
+            atWar,
+            message: message.textContent,
+            sides: sides.map(side => ({
+                deck: side.deck,
+                played: side.played.map(({ card, element }) => ({
+                    card,
+                    faceUp: element.classList.contains('face-up'),
+                    isWinner: element.classList.contains('winner')
+                }))
+            }))
+        };
+    }
+
+    function openGame(saved) {
+        ({ rounds, atWar } = saved);
+        clearTable();
+        sides.forEach((side, i) => {
+            side.deck = saved.sides[i].deck;
+            for (const { card, faceUp, isWinner } of saved.sides[i].played) {
+                placeCard(side, card, faceUp).classList.toggle('winner', isWinner);
+            }
+        });
+        message.textContent = saved.message;
+        render();
+    }
+
     function clearTable() {
         for (const side of sides) {
             side.played = [];
@@ -49,13 +79,15 @@
         }
     }
 
-    function playCard(side, faceUp) {
-        const card = side.deck.pop();
+    const playCard = (side, faceUp) => placeCard(side, side.deck.pop(), faceUp);
+
+    function placeCard(side, card, faceUp) {
         const element = JG.cards.createElement(card, { faceUp });
         element.style.setProperty('--index', side.played.length);
         side.played.push({ card, element });
         side.playedArea.style.setProperty('--count', side.played.length);
         side.playedArea.append(element);
+        return element;
     }
 
     function flip() {
@@ -154,8 +186,8 @@
         if (autoTimer === null) flip();
     });
     autoButton.addEventListener('click', toggleAuto);
-    document.getElementById('new-game').addEventListener('click', newGame);
+    JG.onNewGame(document.getElementById('new-game'), () => rounds > 0 && !isOver(), newGame);
     winDialog.addEventListener('close', newGame);
 
-    newGame();
+    JG.storage.keepGame('war.game', { open: openGame, newGame, getState });
 })();

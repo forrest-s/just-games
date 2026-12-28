@@ -46,7 +46,21 @@
         onTurn,
         soloResult: ({ score }) => `You scored ${score}!`,
         computerStep,
-        render
+        render,
+        getState: () => ({
+            rollsLeft,
+            dice: JG.dice.getState(dice),
+            // Each player's points in the order of BOXES, with null for an empty box
+            boxes: game.players.map(player => BOXES.map(box => player.boxes.get(box) ?? null))
+        }),
+        setState(state) {
+            ({ rollsLeft } = state);
+            JG.dice.setState(dice, state.dice);
+            game.players.forEach((player, i) => {
+                const filled = BOXES.map((box, j) => [box, state.boxes[i][j]]);
+                player.boxes = new Map(filled.filter(([, points]) => points !== null));
+            });
+        }
     });
 
     const values = () => dice.map(die => die.value);
@@ -203,4 +217,6 @@
     }
 
     rollButton.addEventListener('click', roll);
+
+    game.resume();
 })();

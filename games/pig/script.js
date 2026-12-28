@@ -13,7 +13,17 @@
     let phase = 'start'; // 'start' of a turn, 'rolled', or 'bust'
     let turnPoints = 0;
 
-    const game = JG.createDiceGame({ id: 'pig', onTurn, computerStep, render });
+    const game = JG.createDiceGame({
+        id: 'pig',
+        onTurn,
+        computerStep,
+        render,
+        getState: () => ({ phase, turnPoints, dice: JG.dice.getState(dice) }),
+        setState(state) {
+            ({ phase, turnPoints } = state);
+            JG.dice.setState(dice, state.dice);
+        }
+    });
 
     function onTurn() {
         phase = 'start';
@@ -71,4 +81,6 @@
 
     rollButton.addEventListener('click', () => (phase === 'bust' ? endTurn() : roll()));
     bankButton.addEventListener('click', bank);
+
+    game.resume();
 })();

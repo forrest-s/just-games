@@ -1,11 +1,12 @@
 // The table for solitaire-style games: piles of cards you move by dragging,
 // clicking or keyboard, with undo, restart, automatic finishing and winning.
-// A game supplies its piles and rules; see games/freecell/script.js.
+// A game supplies its piles and rules, then calls start(); see games/freecell/script.js.
 //
 // The page needs elements with these ids: board, message, move-counter, new-game,
 // restart, undo, win-dialog and win-moves, plus finish if the game can finish itself.
 //
 // options:
+//   id              the game's id, used to save it
 //   piles           [{ type, label, suit, slotText }] in board order. Types are up to the
 //                   game, except 'foundation' (needs `suit`), which is handled here.
 //   deal(cards)     puts the shuffled cards into piles; set card.faceUp = false to hide one
@@ -69,14 +70,19 @@ JG.createCardTable = options => {
         return { type, suit, element, slot, cards: [] };
     }
 
-    function newGame() {
-        deck = JG.cards.shuffle(options.createDeck?.() ?? JG.cards.createDeck()).map(card => ({
-            ...card,
-            value: JG.cards.ranks.indexOf(card.rank) + 1,
-            isRed: card.suit === 'hearts' || card.suit === 'diamonds',
+    function createCard({ rank, suit }) {
+        return {
+            rank,
+            suit,
+            value: JG.cards.ranks.indexOf(rank) + 1,
+            isRed: suit === 'hearts' || suit === 'diamonds',
             faceUp: true,
-            element: JG.cards.createElement(card, { tag: 'button', faceUp: true })
-        }));
+            element: JG.cards.createElement({ rank, suit }, { tag: 'button', faceUp: true })
+        };
+    }
+
+    function newGame() {
+        deck = JG.cards.shuffle(options.createDeck?.() ?? JG.cards.createDeck()).map(createCard);
         restart();
     }
 
@@ -89,6 +95,51 @@ JG.createCardTable = options => {
         for (const pile of piles) pile.cards = [];
         for (const card of deck) card.faceUp = true;
         options.deal(deck);
+        render();
+    }
+
+    // ---- Saving ----
+
+    // Carries on with the saved game, or deals a new one.
+    function start() {
+        JG.storage.keepGame(`${options.id}.game`, { open, newGame, getState });
+    }
+
+    // What every pile holds, to go back to later.
+    const snapshot = () => piles.map(pile => pile.cards.map(card => ({ card, faceUp: card.faceUp })));
+
+    function goBackTo(state) {
+        state.forEach((cards, i) => {
+            piles[i].cards = cards.map(({ card, faceUp }) => {
+                card.faceUp = faceUp;
+                return card;
+            });
+        });
+    }
+
+    // Undo needs every earlier state, so cards are saved as their place in the deck,
+    // made negative when face down. Places start from 1, as 0 can't be negative.
+    function getState() {
+        if (isWon()) return null;
+        const places = new Map(deck.map((card, i) => [card, i + 1]));
+        const pack = state => state.map(cards =>
+            cards.map(({ card, faceUp }) => (faceUp ? places.get(card) : -places.get(card))));
+        return {
+            deck: deck.map(({ rank, suit }) => ({ rank, suit })),
+            piles: pack(snapshot()),
+            history: history.map(pack)
+        };
+    }
+
+    function open(saved) {
+        deck = saved.deck.map(createCard);
+        const unpack = state => state.map(cards => cards.map(place => {
+            const card = deck[Math.abs(place) - 1];
+            if (!card) throw new Error('Unknown card');
+            return { card, faceUp: place > 0 };
+        }));
+        history = saved.history.map(unpack);
+        goBackTo(unpack(saved.piles));
         render();
     }
 
@@ -119,7 +170,7 @@ JG.createCardTable = options => {
 
     // Runs any change to the piles as one move that can be undone.
     function play(change) {
-        history.push(piles.map(pile => pile.cards.map(card => ({ card, faceUp: card.faceUp }))));
+        history.push(snapshot());
         change();
         selected = null;
         render();
@@ -156,12 +207,7 @@ JG.createCardTable = options => {
     function undo() {
         if (history.length === 0 || finishTimer !== null) return;
         lastSend = null;
-        history.pop().forEach((cards, i) => {
-            piles[i].cards = cards.map(({ card, faceUp }) => {
-                card.faceUp = faceUp;
-                return card;
-            });
-        });
+        goBackTo(history.pop());
         selected = null;
         render();
     }
@@ -296,7 +342,9 @@ JG.createCardTable = options => {
             if (isDoubleClick(event)) return redirect();
             const cards = card && options.pickUp(pile, card);
             const to = cards && send(pile, cards);
-            lastSend = to && { from: pile, cards, to, time: event.timeStamp, x: event.clientX, y: event.clientY };
+            lastSend = to
+                ? { from: pile, cards, to, time: event.timeStamp, x: event.clientX, y: event.clientY }
+                : null;
             return;
         }
 
@@ -409,7 +457,8 @@ JG.createCardTable = options => {
 
     // ---- Buttons and shortcuts ----
 
-    document.getElementById('new-game').addEventListener('click', newGame);
+    // A stuck game can go without asking.
+    JG.onNewGame(document.getElementById('new-game'), () => history.length > 0 && !isWon() && options.hasMoves(), newGame);
     restartButton.addEventListener('click', restart);
     undoButton.addEventListener('click', undo);
     finishButton?.addEventListener('click', finish);
@@ -427,7 +476,7 @@ JG.createCardTable = options => {
     });
 
     return {
-        piles, foundations, newGame, render, play, move, canMove, fitsOn, last,
+        piles, foundations, start, newGame, render, play, move, canMove, fitsOn, last,
         moveCount: () => history.length,
         say: text => { message.textContent = text; }
     };

@@ -1,5 +1,6 @@
 (() => {
     const table = JG.createCardTable({
+        id: 'freecell',
         piles: [
             ...JG.cards.suits.map(suit => ({ type: 'foundation', label: `Suit pile for ${suit}`, suit })),
             ...Array.from({ length: 4 }, (_, i) => ({ type: 'cell', label: `Free cell ${i + 1}` })),
@@ -66,5 +67,5 @@
             pile.cards.every((card, i) => i === 0 || card.value <= pile.cards[i - 1].value));
     }
 
-    table.newGame();
+    table.start();
 })();

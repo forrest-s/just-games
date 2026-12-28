@@ -49,6 +49,16 @@ JG.dice = {
         }
     },
 
+    // What to save for a set of dice, and how to put it back.
+    getState: dice => dice.map(({ value, state }) => ({ value, state })),
+
+    setState(dice, saved) {
+        dice.forEach((die, i) => {
+            ({ value: die.value, state: die.state } = saved[i]);
+            this.setValue(die.element, die.value);
+        });
+    },
+
     // Plays the rolling animation, restarting it if it is already running.
     animate(element) {
         element.classList.remove('rolling');

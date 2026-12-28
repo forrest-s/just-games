@@ -54,6 +54,39 @@
         JG.storage.set('blackjack.chips', chips);
     }
 
+    // ---- Saving ----
+
+    // Chips are saved as they change, so only a hand being played is kept here.
+    function getState() {
+        if (phase === 'bet') return null;
+        const plain = cards => cards.map(({ rank, suit }) => ({ rank, suit }));
+        return {
+            phase,
+            active,
+            shoe,
+            dealer: plain(dealer),
+            hands: hands.map(hand => ({ ...hand, cards: plain(hand.cards) }))
+        };
+    }
+
+    function openGame(saved) {
+        const withElement = card => ({ ...card, element: JG.cards.createElement(card, { faceUp: true }) });
+        ({ phase, active, shoe } = saved);
+        dealer = saved.dealer.map(withElement);
+        hands = saved.hands.map(hand => ({ ...hand, cards: hand.cards.map(withElement) }));
+        if (phase === 'dealer') startDealer();
+        else JG.cards.setFaceUp(dealer[1].element, dealer[1], false);
+        render();
+    }
+
+    function showStart() {
+        phase = 'bet';
+        dealer = [];
+        hands = [];
+        message.textContent = 'Choose your bet and deal.';
+        render();
+    }
+
     // ---- The round ----
 
     function deal() {
@@ -252,6 +285,5 @@
     });
     betSelect.addEventListener('change', () => JG.storage.set('blackjack.bet', Number(betSelect.value)));
 
-    message.textContent = 'Choose your bet and deal.';
-    render();
+    JG.storage.keepGame('blackjack.game', { open: openGame, newGame: showStart, getState });
 })();

@@ -184,7 +184,7 @@
     });
     window.addEventListener('pointercancel', () => { swipe = null; });
 
-    document.getElementById('new-game').addEventListener('click', newGame);
+    JG.onNewGame(document.getElementById('new-game'), () => score > 0 && canMove(), newGame);
     undoButton.addEventListener('click', undo);
 
     const saved = JG.storage.get('2048.game');

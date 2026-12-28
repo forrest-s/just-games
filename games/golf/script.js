@@ -2,6 +2,7 @@
     const cardsLeft = document.getElementById('cards-left');
 
     const table = JG.createCardTable({
+        id: 'golf',
         piles: [
             { type: 'stock', label: 'Stock' },
             { type: 'waste', label: 'Played cards' },
@@ -55,5 +56,5 @@
         stock.slot.classList.toggle('spent', count === 0);
     }
 
-    table.newGame();
+    table.start();
 })();

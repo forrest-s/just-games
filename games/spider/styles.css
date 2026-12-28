@@ -11,6 +11,5 @@
 @media (max-width: 640px) {
     .board {
         --gap: 2px;
-        --pad: 4px;
     }
 }

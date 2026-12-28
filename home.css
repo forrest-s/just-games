@@ -1,3 +1,73 @@
+/* Jump links: a bar along the top, or a list down the left on wide screens */
+.jump-links {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.6rem 0;
+    background: var(--bg);
+}
+
+.jump-links a {
+    flex: 1;
+    padding: 0.5rem 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.jump-links a:hover {
+    border-color: var(--accent);
+}
+
+.home {
+    padding-top: 0.5rem;
+}
+
+.game-category {
+    scroll-margin-top: 5rem; /* keeps headings clear of the bar */
+}
+
+@media (min-width: 900px) {
+    .home {
+        display: grid;
+        grid-template-columns: 7.5rem minmax(0, 1fr);
+        gap: 2rem;
+        padding-top: 2.5rem;
+    }
+
+    .jump-links {
+        top: 1.5rem;
+        flex-direction: column;
+        align-self: start;
+        margin: 0;
+        padding: 0;
+    }
+
+    .jump-links a {
+        flex: none;
+        padding: 0.5rem 0.9rem;
+        text-align: left;
+    }
+
+    .game-category {
+        scroll-margin-top: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Games */
 .game-category + .game-category {
     margin-top: 2.5rem;
 }
@@ -58,4 +128,57 @@
 .game-info .game-status {
     color: var(--text);
     font-weight: 600;
+}
+
+/* Phones: short rows with a small picture on the left */
+@media (max-width: 600px) {
+    .game-category + .game-category {
+        margin-top: 1.5rem;
+    }
+
+    .game-list {
+        gap: 0.5rem;
+        margin-top: 0.6rem;
+    }
+
+    .game-tile {
+        flex-direction: row;
+    }
+
+    .game-art {
+        --card-w: 32px;
+        --die-size: 24px;
+        flex: none;
+        flex-wrap: wrap;
+        align-content: center;
+        gap: 4px;
+        width: 88px;
+        height: auto;
+        min-height: 64px;
+        font-size: 1.75rem;
+    }
+
+    .game-art .die + .die {
+        margin-left: 0;
+    }
+
+    .game-art .card + .card {
+        margin-left: -21px;
+    }
+
+    .game-info {
+        flex: 1;
+        align-content: center;
+        gap: 0.1rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .game-info h2 {
+        font-size: 1.05rem;
+    }
+
+    .game-info p {
+        font-size: 0.85rem;
+        line-height: 1.35;
+    }
 }

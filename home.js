@@ -1,12 +1,14 @@
 // Builds the home page from the list in shared/games.js.
 (() => {
     const main = document.getElementById('games');
+    const jumpLinks = document.getElementById('jump-links');
 
     for (const category of JG.categories) {
         const games = JG.games.filter(game => game.category === category.id);
         if (games.length === 0) continue;
 
         const section = document.createElement('section');
+        section.id = category.id;
         section.className = 'game-category';
         const heading = document.createElement('h1');
         heading.textContent = category.name;
@@ -15,6 +17,11 @@
         list.append(...games.map(createTile));
         section.append(heading, list);
         main.append(section);
+
+        const link = document.createElement('a');
+        link.href = `#${category.id}`;
+        link.textContent = category.link;
+        jumpLinks.append(link);
     }
 
     function createTile(game) {

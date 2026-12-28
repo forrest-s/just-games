@@ -66,6 +66,13 @@
         render();
     }
 
+    const getState = () => (isOver ? null : { answer, guesses, current });
+
+    function openGame(saved) {
+        ({ answer, guesses, current } = saved);
+        render();
+    }
+
     // Marks each letter of a guess 'right', 'close' or 'no'.
     function markGuess(guess) {
         const marks = Array(LENGTH).fill('no');
@@ -162,7 +169,7 @@
 
     // ---- Controls ----
 
-    newButton.addEventListener('click', newGame);
+    JG.onNewGame(newButton, () => guesses.length > 0 && !isOver, newGame);
 
     document.addEventListener('keydown', event => {
         if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest('.appearance-menu')) return;
@@ -181,5 +188,5 @@
         event.preventDefault();
     });
 
-    newGame();
+    JG.storage.keepGame('five-letters.game', { open: openGame, newGame, getState });
 })();

@@ -47,6 +47,8 @@ You can play all of these against the computer, or with 2 to 4 people sharing a 
 
 New to a game? Look for "How to play" below the board.
 
+Every game saves itself when you leave, so you can switch to another and pick it up again later. Saves stay in the browser you played in.
+
 ## Make it yours
 
 The **Appearance** menu at the top of every page changes the theme, card deck and dice, even in the middle of a game. Your choices are saved in your browser.

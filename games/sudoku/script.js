@@ -37,6 +37,7 @@
     pad.append(...padButtons);
 
     const isDone = () => game.values.every((value, i) => value === game.solution[i]);
+    const isStarted = () => game.notes.some(Boolean) || game.values.some((value, i) => value !== game.puzzle[i]);
     const isGiven = cell => game.puzzle[cell] !== 0;
 
     // ---- Starting and saving ----
@@ -198,7 +199,7 @@
 
     // ---- Buttons and keys ----
 
-    document.getElementById('new-game').addEventListener('click', newGame);
+    JG.onNewGame(document.getElementById('new-game'), () => isStarted() && !isDone(), newGame);
     undoButton.addEventListener('click', undo);
     eraseButton.addEventListener('click', erase);
     notesButton.addEventListener('click', toggleNotes);
@@ -208,8 +209,7 @@
     window.addEventListener('pagehide', save);
 
     levelSelect.addEventListener('change', () => {
-        const isPlaying = history.length > 0 || game.values.some((value, i) => value !== game.puzzle[i]);
-        if (JG.puzzle.confirmLevel(levelSelect, game.level, isPlaying)) newGame();
+        if (JG.puzzle.confirmLevel(levelSelect, game.level, isStarted())) newGame();
     });
 
     document.addEventListener('keydown', event => {

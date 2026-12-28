@@ -25,7 +25,12 @@
         onTurn,
         scoreNote: player => (player.cargo === null ? 'Cargo: –' : `Cargo: ${player.cargo}`),
         computerStep,
-        render
+        render,
+        getState: () => ({ rollsLeft, starter, turnsTaken, dice: JG.dice.getState(dice) }),
+        setState(state) {
+            ({ rollsLeft, starter, turnsTaken } = state);
+            JG.dice.setState(dice, state.dice);
+        }
     });
 
     const freeDice = () => dice.filter(die => die.state === 'free');
@@ -120,4 +125,6 @@
 
     rollButton.addEventListener('click', () => (rollsLeft === 0 ? endTurn() : roll()));
     bankButton.addEventListener('click', endTurn);
+
+    game.resume();
 })();

@@ -34,6 +34,51 @@ JG.appearance.register({
                 '--die-pip': '#eafcff',
                 '--die-edge': '#0d4450'
             }
+        },
+        {
+            id: 'ivory',
+            name: 'Ivory',
+            vars: {
+                '--die-face': '#f6ead0',
+                '--die-pip': '#5a3a1e',
+                '--die-edge': '#cdb88c'
+            }
+        },
+        {
+            id: 'jade',
+            name: 'Jade',
+            vars: {
+                '--die-face': 'linear-gradient(135deg, #1f8258, #11573a)',
+                '--die-pip': '#f1fff7',
+                '--die-edge': '#0a3d27'
+            }
+        },
+        {
+            id: 'amethyst',
+            name: 'Amethyst',
+            vars: {
+                '--die-face': 'linear-gradient(135deg, #7c3fb5, #532282)',
+                '--die-pip': '#f7ecff',
+                '--die-edge': '#3b1562'
+            }
+        },
+        {
+            id: 'bubblegum',
+            name: 'Bubblegum',
+            vars: {
+                '--die-face': '#ffb3cf',
+                '--die-pip': '#7a1240',
+                '--die-edge': '#e07fa6'
+            }
+        },
+        {
+            id: 'neon',
+            name: 'Neon',
+            vars: {
+                '--die-face': '#0d0f16',
+                '--die-pip': '#5ee0f0',
+                '--die-edge': '#5ee0f0'
+            }
         }
     ]
 });
