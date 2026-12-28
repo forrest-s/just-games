@@ -9,7 +9,7 @@ window.JG = {
     account: {
         sessionKey: 'justgames:session',
 
-        // The session, as { token, id, email, isExpired }, or null.
+        // The session, as { token, id, email, name, isExpired }, or null.
         read() {
             try {
                 return JSON.parse(localStorage.getItem(this.sessionKey));
@@ -23,6 +23,14 @@ window.JG = {
             const session = this.read();
             if (session?.token !== token) return;
             localStorage.setItem(this.sessionKey, JSON.stringify({ ...session, isExpired: true }));
+        },
+
+        // Remembers the latest details from the server, such as a new name.
+        update(player) {
+            const session = this.read();
+            if (session?.id !== player.id) return;
+            localStorage.setItem(this.sessionKey, JSON.stringify({ ...session, ...player }));
+            window.dispatchEvent(new Event('justgames:account'));
         }
     },
 

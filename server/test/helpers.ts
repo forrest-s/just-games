@@ -81,7 +81,7 @@ export async function startApi({ requestsPerMinute = 100_000, wrongTokens = 100_
         const { secret, challenge } = makeSecret();
         const { returned } = await visitGoogle(email, { challenge });
         const { body } = await sendAs()('POST', '/auth/session', { code: returned.searchParams.get('code'), secret });
-        return { ...body, send: sendAs(body.token) } as { token: string; player: { id: string; email: string }; send: Send };
+        return { ...body, send: sendAs(body.token) } as { token: string; player: { id: string; email: string; name: string | null }; send: Send };
     }
 
     return { pool, url: config.API_URL, sendAs, visitGoogle, makeSecret, signIn, stop };

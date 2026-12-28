@@ -1,6 +1,7 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
+import { z } from 'zod';
 import { authRoutes, playerOf, requirePlayer } from './auth.ts';
 import type { Config } from './config.ts';
 import { describe, handleErrors, HttpError } from './errors.ts';
@@ -28,6 +29,13 @@ function createTally(period: number) {
     };
 }
 
+// 2 to 20 letters and numbers, with single spaces, dots, dashes or underscores between them.
+// No @, so it can't be an email address.
+const newName = z.object({
+    name: z.string().max(100).transform(name => name.normalize('NFKC').trim().replace(/\s+/g, ' '))
+        .pipe(z.string().min(2).max(20).regex(/^[\p{L}\p{N}][\p{L}\p{M}\p{N}]*([ ._-][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*$/u))
+});
+
 const addressOf = (request: Request) => ipKeyGenerator(request.ip ?? '');
 
 export function createApp(config: Config, pool: Pool, limits = LIMITS): Express {
@@ -51,7 +59,7 @@ export function createApp(config: Config, pool: Pool, limits = LIMITS): Express 
         if (request.method !== 'OPTIONS') return next();
         response.set({
             'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-            'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
             'Access-Control-Max-Age': '7200'
         });
         response.sendStatus(204);
@@ -82,6 +90,15 @@ export function createApp(config: Config, pool: Pool, limits = LIMITS): Express 
     }));
 
     app.get('/me', (_request, response) => { response.json(playerOf(response)); });
+
+    // Changes the player's name, and answers with the account as it is now.
+    app.patch('/me', async (request, response) => {
+        const { name } = newName.parse(request.body);
+        const { rows } = await pool.query(
+            'update players set name = $2 where id = $1 returning id, email, name', [playerOf(response).id, name]);
+        if (!rows[0]) throw new HttpError(401, 'Not signed in');
+        response.json(rows[0]);
+    });
 
     // Deletes the account. Every other table goes with it, through "on delete cascade".
     app.delete('/me', async (_request, response) => {

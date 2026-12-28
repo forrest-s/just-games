@@ -52,9 +52,33 @@ site-header {
     white-space: nowrap;
 }
 
+.back-arrow {
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin: 0 0.3em 0.1em 0.1em;
+    border: solid;
+    border-width: 0 0 0.13em 0.13em;
+    transform: rotate(45deg);
+}
+
+.site-name:hover .back-arrow {
+    color: var(--accent);
+}
+
 .site-links {
     display: flex;
     gap: 0.5rem;
+    min-width: 0;
+}
+
+/* Holds the player's name, which can be long. */
+#account-link {
+    min-width: 3.5rem;
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 @media (max-width: 420px) {
@@ -68,11 +92,11 @@ site-header {
     }
 
     .site-links {
-        gap: 0.35rem;
+        gap: 0.25rem;
     }
 
     .site-links .button-quiet {
-        padding: 0.45rem 0.55rem;
+        padding: 0.45rem 0.4rem;
         font-size: 0.85rem;
     }
 }
@@ -107,7 +131,8 @@ site-header {
     border-color: var(--accent);
 }
 
-select {
+select,
+.text-field {
     padding: 0.5rem;
     border: 1px solid var(--border);
     border-radius: 8px;

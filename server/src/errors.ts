@@ -18,6 +18,8 @@ export function describe(error: unknown): HttpError {
     if (error instanceof DatabaseError) {
         // The account was deleted while the request was on its way.
         if (error.code === '23503') return new HttpError(401, 'Not signed in');
+        // The only thing two players can't both have is a name.
+        if (error.constraint === 'players_name') return new HttpError(409, 'That name is taken');
         // One of the limits on what an account can store.
         if (error.code === '54000') return new HttpError(413, 'This account is full');
         // Values the database can't store, or that break one of its rules.

@@ -145,6 +145,31 @@ describe('players', () => {
         assert.deepEqual((await ann.send('GET', '/saves')).body[0].data, pack(1));
     });
 
+    test('choose a name, which nobody else can have', async () => {
+        const ann = await api.signIn('ann3@example.test');
+        const eve = await api.signIn('eve3@example.test');
+        assert.equal(ann.player.name, null);
+        const answer = await ann.send('PATCH', '/me', { name: '  Ann   Lee ' });
+        assert.deepEqual([answer.status, answer.body], [200, { ...ann.player, name: 'Ann Lee' }]);
+        assert.equal((await ann.send('GET', '/me')).body.name, 'Ann Lee');
+        assert.equal((await api.signIn('ann3@example.test')).player.name, 'Ann Lee');
+
+        assert.equal((await eve.send('PATCH', '/me', { name: 'ANN LEE' })).status, 409);
+        assert.equal((await ann.send('PATCH', '/me', { name: 'ann lee' })).status, 200); // their own
+        await ann.send('PATCH', '/me', { name: 'Annie' });
+        assert.equal((await eve.send('PATCH', '/me', { name: 'Ann Lee' })).status, 200); // free again
+    });
+
+    test('can only have a sensible name', async () => {
+        const { send } = await api.signIn('names@example.test');
+        for (const name of ['', 'A', 'x'.repeat(21), 'ann@example.test', '<b>Ann</b>', '...', 'a\u200Bb', 'a\u202Eb', 'Ann-', null, 7]) {
+            assert.equal((await send('PATCH', '/me', { name })).status, 400, String(name));
+        }
+        for (const name of ['Al', 'x'.repeat(20), 'Zoë', 'J.R Smith', '李小龙', 'dice_king-99']) {
+            assert.equal((await send('PATCH', '/me', { name })).status, 200, name);
+        }
+    });
+
     test('leave nothing behind when they delete their account', async () => {
         const { send, player } = await api.signIn('leaver@example.test');
         const other = await api.signIn('leaver@example.test');

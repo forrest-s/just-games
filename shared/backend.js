@@ -74,6 +74,7 @@ JG.backend = (() => {
         },
 
         getPlayer: () => call('GET', '/me'),
+        rename: name => call('PATCH', '/me', { name }),
         signOut: () => call('DELETE', '/auth/session'),
         deleteAccount: () => call('DELETE', '/me'),
 

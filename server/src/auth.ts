@@ -20,7 +20,7 @@ const SIGN_IN_TIME = 10 * 60 * 1000; // ms to finish on Google's page
 const hash = (text: string) => createHash('sha256').update(text).digest();
 const randomText = () => randomBytes(32).toString('base64url');
 
-export type Player = { id: string; email: string };
+export type Player = { id: string; email: string; name: string | null };
 
 // The player a request comes from. Only for routes behind requirePlayer.
 export const playerOf = (response: Response): Player => response.locals.player as Player;
@@ -32,13 +32,13 @@ export const requirePlayer = (pool: Pool) => async (request: Request, response: 
     const token = tokenOf(request);
     if (!token) throw new HttpError(401, 'Not signed in');
     const { rows } = await pool.query(`
-        select players.id, players.email, last_used_at < now() - interval '1 day' as is_old
+        select players.id, players.email, players.name, last_used_at < now() - interval '1 day' as is_old
         from sessions join players on players.id = player_id
         where token_hash = $1 and last_used_at > now() - interval '90 days'`, [hash(token)]);
     const player = rows[0];
     if (!player) throw new HttpError(401, 'Not signed in');
     if (player.is_old) await pool.query('update sessions set last_used_at = now() where token_hash = $1', [hash(token)]);
-    response.locals.player = { id: player.id, email: player.email } satisfies Player;
+    response.locals.player = { id: player.id, email: player.email, name: player.name } satisfies Player;
     next();
 };
 
@@ -144,7 +144,7 @@ export function authRoutes(config: Config, pool: Pool): Router {
         // A good moment to clear out ones that no longer work.
         await pool.query("delete from sessions where last_used_at < now() - interval '90 days'");
         await pool.query("delete from sign_in_codes where created_at < now() - interval '1 minute'");
-        const player = await pool.query('select id, email from players where id = $1', [found.player_id]);
+        const player = await pool.query('select id, email, name from players where id = $1', [found.player_id]);
         response.status(201).json({ token, player: player.rows[0] });
     });
 

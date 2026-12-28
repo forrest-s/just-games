@@ -285,6 +285,8 @@ JG.sync = (() => {
         begin() {
             if (!session) return;
             sync();
+            // The name may have been changed on another device.
+            if (isOn()) JG.backend.getPlayer().then(player => JG.account.update(player), () => {});
             setInterval(() => { if (!document.hidden) syncChanges(); }, EVERY);
             document.addEventListener('visibilitychange', () => (document.hidden ? syncChanges() : sync()));
 

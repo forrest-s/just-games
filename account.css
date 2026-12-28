@@ -31,6 +31,28 @@
     display: none;
 }
 
+.account-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.account-name label,
+.account-name p {
+    flex-basis: 100%;
+}
+
+.account-name label {
+    font-weight: 600;
+}
+
+.account-name input {
+    flex: 1 1 10rem;
+    min-width: 0;
+    font: inherit;
+}
+
 .account-note {
     color: var(--muted);
 }

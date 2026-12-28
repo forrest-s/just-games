@@ -9,6 +9,8 @@
 
     const unreachable = "Can't reach your account right now. You can still play, and everything saves in this browser.";
 
+    let isEditingName = false; // so that a sync finishing doesn't undo what is being typed
+
     // Runs something that needs the server. If it fails, says so instead of doing nothing.
     async function attempt(problem, action) {
         buttons.forEach(button => { button.disabled = true; });
@@ -43,7 +45,8 @@
         if (!session) return;
         find('email').textContent = session.email;
         find('sign-in-again').hidden = !session.isExpired;
-        find('delete').hidden = Boolean(session.isExpired);
+        find('delete').hidden = find('name-form').hidden = Boolean(session.isExpired);
+        if (!isEditingName) find('name').value = session.name ?? '';
     }
 
     function describeSync(isDone) {
@@ -98,6 +101,25 @@
     find('keep-guest').addEventListener('click', () => {
         find('guest-data').hidden = true;
         JG.sync.noteAsked();
+    });
+
+    find('name').addEventListener('input', () => { isEditingName = true; });
+    window.addEventListener('justgames:account', show);
+
+    find('name-form').addEventListener('submit', event => {
+        event.preventDefault();
+        attempt("Your name wasn't saved. Check your connection and try again.", async () => {
+            try {
+                const player = await JG.backend.rename(find('name').value);
+                isEditingName = false;
+                JG.account.update(player);
+                message.textContent = `Your name is now ${player.name}.`;
+            } catch (error) {
+                if (error.status === 409) message.textContent = 'Someone already has that name. Please try another.';
+                else if (error.status === 400) message.textContent = 'Use 2 to 20 letters and numbers. You can put a single space, dot, dash or underscore between them.';
+                else throw error;
+            }
+        });
     });
 
     find('sign-out').addEventListener('click', async () => {
