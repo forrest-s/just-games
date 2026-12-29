@@ -1,0 +1,26 @@
+# Checks every hour that the API is up and its database was backed up lately. GitHub emails the
+# owner when this fails.
+name: Watch
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  api:
+    name: The API is up
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Keeps trying for a few minutes, so an update or a brief hiccup isn't an alarm.
+      - run: curl -fsS --max-time 15 --retry 5 --retry-delay 45 --retry-all-errors https://games-api.modestmightweb.com/health
+
+  backups:
+    name: The database was backed up
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: curl -fsS --max-time 15 --retry 5 --retry-delay 45 --retry-all-errors https://games-api.modestmightweb.com/health/backups

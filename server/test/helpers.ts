@@ -20,7 +20,7 @@ const NO_LIMITS = {
     connections: Infinity, connectionsPerMinute: Infinity, allConnections: Infinity
 };
 
-export async function startApi(limits: Partial<typeof NO_LIMITS> = {}) {
+export async function startApi(limits: Partial<typeof NO_LIMITS> = {}, { backups }: { backups?: string } = {}) {
     const name = `test_${randomUUID().replaceAll('-', '')}`;
     const admin = connect(databaseUrl);
     await admin.query(`create database ${name}`);
@@ -32,7 +32,7 @@ export async function startApi(limits: Partial<typeof NO_LIMITS> = {}) {
     const google = await startGoogle();
     const config = {
         DATABASE_URL: url.href, SITE_URL: site, API_URL: '', GOOGLE_CLIENT_ID: 'test', GOOGLE_CLIENT_SECRET: 'test',
-        GOOGLE_ISSUER: google.url, HOST: '127.0.0.1', PORT: 0
+        GOOGLE_ISSUER: google.url, HOST: '127.0.0.1', PORT: 0, BACKUPS_DIR: backups
     };
     // The API needs to know its own address, so find a free port first.
     const probe = (await import('node:http')).createServer().listen(0, '127.0.0.1');
@@ -99,5 +99,5 @@ export async function startApi(limits: Partial<typeof NO_LIMITS> = {}) {
         return { ...body, send: sendAs(body.token) } as { token: string; player: { id: string; email: string; name: string | null; isListed: boolean }; send: Send };
     }
 
-    return { pool, url: config.API_URL, sendAs, visitGoogle, makeSecret, signIn, restart, stop };
+    return { pool, databaseUrl: url.href, url: config.API_URL, sendAs, visitGoogle, makeSecret, signIn, restart, stop };
 }

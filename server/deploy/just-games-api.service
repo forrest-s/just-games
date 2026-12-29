@@ -9,6 +9,8 @@ User=just-games
 WorkingDirectory=/opt/just-games/server
 EnvironmentFile=/etc/just-games/api.env
 Environment=NODE_ENV=production
+# only to tell whether there is a recent backup
+Environment=BACKUPS_DIR=/var/lib/just-games/backups
 ExecStart=/usr/bin/node --max-old-space-size=96 src/main.ts
 Restart=always
 RestartSec=5

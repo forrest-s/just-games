@@ -4,6 +4,7 @@ import { rateLimit } from 'express-rate-limit';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { authRoutes, PLAYER, playerOf, requirePlayer } from './auth.ts';
+import { isBackupRecent } from './backup.ts';
 import type { Config } from './config.ts';
 import { dailyRoutes } from './daily.ts';
 import { describe, handleErrors, HttpError } from './errors.ts';
@@ -27,6 +28,10 @@ export function createApp(config: Config, pool: Pool, limits = LIMITS): Server {
 
     // Doesn't touch the database, so checking on the API doesn't wake it up.
     app.get('/health', (_request, response) => { response.json({ ok: true }); });
+    app.get('/health/backups', async (_request, response) => {
+        const ok = await isBackupRecent(config.BACKUPS_DIR);
+        response.status(ok ? 200 : 503).json({ ok });
+    });
 
     // Only the site itself may use the API from a browser.
     app.use((request, response, next) => {

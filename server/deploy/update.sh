@@ -46,6 +46,9 @@ main() {
         echo "The API is NOT running, see: journalctl -u just-games-api -n 30"
         exit 1
     fi
+
+    # last, so that a problem here can't get in the way of an update
+    bash deploy/backups.sh
 }
 
 main "$@"

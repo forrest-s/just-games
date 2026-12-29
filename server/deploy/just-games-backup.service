@@ -1,0 +1,35 @@
+# Backs up the database. just-games-backup.timer runs it every day.
+[Unit]
+Description=Just Games database backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=just-games
+WorkingDirectory=/opt/just-games/server
+EnvironmentFile=/etc/just-games/api.env
+Environment=BACKUPS_DIR=/var/lib/just-games/backups
+ExecStart=/usr/bin/node --max-old-space-size=64 src/backup.ts save
+TimeoutStartSec=10min
+
+# makes /var/lib/just-games, which only the API's own account can open
+StateDirectory=just-games
+StateDirectoryMode=0700
+UMask=0077
+
+MemoryMax=200M
+CPUWeight=20
+IOWeight=20
+TasksMax=50
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+# hides /home but can still look there, as pg_dump stops if it isn't allowed to check for a certificate
+ProtectHome=tmpfs
+ProtectProc=invisible
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+# Google Cloud's metadata, which can hand out access to the project
+IPAddressDeny=169.254.0.0/16
