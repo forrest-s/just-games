@@ -4,18 +4,19 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { hash, randomText } from './auth.ts';
 import { HttpError } from './errors.ts';
-import { isFull, otherSeat, type Seat, turnAfter, winnerOf } from './four-in-a-row.ts';
+import { type BoardGame, boardGames, type State } from './boards.ts';
+import { otherSeat, type Seat, turnAfter } from './four-in-a-row.ts';
 
-export type Game = {
+export type Game = State & {
     id: string;
+    game: string; // one of boardGames
     players: [string | null, string | null]; // account IDs
     names: [string | null, string | null];
     hasJoined: boolean; // whether the second seat is taken
     round: number;
     roundId: string;
-    firstSeat: Seat;
-    moves: number[];
     winner: Seat | 0 | null;
+    gaveUp: boolean; // whether that is how it ended
     rematchBy: Seat | null;
     version: number;
 };
@@ -23,11 +24,11 @@ export type Game = {
 // `round` and `number` say what the browser was looking at, so that a message sent again, or
 // one that arrives late, does nothing.
 export type Action =
-    | { type: 'move'; round: number; number: number; column: number }
+    | { type: 'move'; round: number; number: number; move: unknown }
+    | { type: 'setup'; round: number; setup: unknown }
     | { type: 'give-up'; round: number }
     | { type: 'rematch'; round: number };
 
-const SHORTEST_WIN = 7; // moves
 const KEPT_FOR = "interval '7 days'";
 const gone = () => new HttpError(410, "That game isn't there any more");
 
@@ -38,8 +39,11 @@ const FIND = `
     left join players as two on two.id = player_2
     where games.updated_at > now() - ${KEPT_FOR}`;
 
+export const rulesOf = ({ game }: Game): BoardGame => boardGames[game]!;
+
 const toGame = (row: any): Game => ({
     id: row.id,
+    game: row.game,
     players: [row.player_1, row.player_2],
     names: [row.name_1, row.name_2],
     hasJoined: row.seat_2 !== null,
@@ -47,16 +51,18 @@ const toGame = (row: any): Game => ({
     roundId: row.round_id,
     firstSeat: row.first_seat,
     moves: row.moves,
+    setups: [row.setup_1, row.setup_2],
     winner: row.winner,
+    gaveUp: row.gave_up,
     rematchBy: row.rematch_by,
     version: row.version
 });
 
 // Makes a game, and returns the code for its link and the token for the first seat.
-export async function createGame(pool: Pool, playerId: string | null) {
+export async function createGame(pool: Pool, game: string, playerId: string | null) {
     const [code, token] = [randomText(), randomText()];
-    await pool.query('insert into online_games (code_hash, seat_1, player_1) values ($1, $2, $3)',
-        [hash(code), hash(token), playerId]);
+    await pool.query('insert into online_games (game, code_hash, seat_1, player_1) values ($1, $2, $3, $4)',
+        [game, hash(code), hash(token), playerId]);
     return { code, token };
 }
 
@@ -64,8 +70,8 @@ export async function createGame(pool: Pool, playerId: string | null) {
 export async function findInvite(pool: Pool, code: string) {
     const { rows } = await pool.query(`${FIND} and code_hash = $1`, [hash(code)]);
     if (!rows[0]) throw gone();
-    const { names, hasJoined } = toGame(rows[0]);
-    return { host: names[0], isFull: hasJoined };
+    const { game, names, hasJoined } = toGame(rows[0]);
+    return { game, host: names[0], isFull: hasJoined };
 }
 
 // Takes the second seat, and returns its token. If two people press Join at once, one gets it.
@@ -104,17 +110,23 @@ function apply(game: Game, seat: Seat, action: Action): Partial<Game> | null {
         if (game.rematchBy === null) return { rematchBy: seat };
         return {
             round: game.round + 1, roundId: randomUUID(), firstSeat: otherSeat(game.firstSeat),
-            moves: [], winner: null, rematchBy: null
+            moves: [], setups: [null, null], winner: null, gaveUp: false, rematchBy: null
         };
     }
     if (game.winner !== null) return null;
-    if (action.type === 'give-up') return { winner: otherSeat(seat) };
+    if (action.type === 'give-up') return { winner: otherSeat(seat), gaveUp: true };
+
+    const rules = rulesOf(game);
+    if (action.type === 'setup') {
+        if (!rules.isSetup || game.setups[seat - 1] !== null) return null; // no changing it afterwards
+        if (!rules.isSetup(action.setup)) throw new HttpError(400, "That isn't allowed");
+        return { setups: seat === 1 ? [action.setup, game.setups[1]] : [game.setups[0], action.setup] };
+    }
+    if (rules.isSetup && game.setups.includes(null)) return null; // not started
 
     if (action.number !== game.moves.length) return null;
     if (turnAfter(game.moves.length, game.firstSeat) !== seat) throw new HttpError(409, "It isn't your turn");
-    if (isFull(game.moves, action.column)) throw new HttpError(400, 'That column is full');
-    const moves = [...game.moves, action.column];
-    return { moves, winner: winnerOf(moves, game.firstSeat) };
+    return { winner: rules.play(game, action.move), moves: [...game.moves, action.move] };
 }
 
 // Makes one player's move, or whatever else they asked for, and returns the game afterwards.
@@ -131,9 +143,10 @@ export async function act(pool: Pool, token: string, action: Action): Promise<Ga
         const after = { ...game, ...change, version: game.version + 1 };
         await client.query(`
             update online_games set round = $2, round_id = $3, first_seat = $4, moves = $5, winner = $6,
-                rematch_by = $7, version = $8, updated_at = now()
+                rematch_by = $7, version = $8, setup_1 = $9, setup_2 = $10, gave_up = $11, updated_at = now()
             where id = $1`,
-            [game.id, after.round, after.roundId, after.firstSeat, after.moves, after.winner, after.rematchBy, after.version]);
+            [game.id, after.round, after.roundId, after.firstSeat, JSON.stringify(after.moves), after.winner, after.rematchBy,
+                after.version, ...after.setups.map(setup => (setup === null ? null : JSON.stringify(setup))), after.gaveUp]);
         if (game.winner === null && after.winner !== null) await addToRecords(client, after);
         await client.query('commit');
         return after;
@@ -147,20 +160,21 @@ export async function act(pool: Pool, token: string, action: Action): Promise<Ga
 
 // Counts a finished round for players with accounts, once both have made a move. Written here
 // and not sent by the browser, so it can't be made up. Playing yourself doesn't count.
-async function addToRecords(client: PoolClient, { players, roundId, moves, winner }: Game) {
+async function addToRecords(client: PoolClient, ended: Game) {
+    const { game, players, roundId, moves, winner, gaveUp } = ended;
     if (moves.length < 2 || players[0] === players[1]) return;
     for (const [i, player] of players.entries()) {
         if (!player) continue;
         await client.query(`
             insert into results (player_id, id, game, level, won, is_counted, finished_at)
-            values ($1, $2, 'four-in-a-row', 'online', $3, true, now())
-            on conflict do nothing`, [player, roundId, winner === 0 ? null : winner === i + 1]);
+            values ($1, $2, $3, 'online', $4, true, now())
+            on conflict do nothing`, [player, roundId, game, winner === 0 ? null : winner === i + 1]);
     }
     // The leaderboard is only for games between two accounts, as anyone could beat a guest in
-    // another window. Giving up before a real win is possible doesn't count there either.
-    if (winner && players[0] && players[1] && moves.length >= SHORTEST_WIN) {
-        await client.query('insert into online_results (id, winner, loser) values ($1, $2, $3) on conflict do nothing',
-            [roundId, players[winner - 1], players[otherSeat(winner) - 1]]);
+    // another window. Giving up early doesn't count there either.
+    if (winner && players[0] && players[1] && (!gaveUp || moves.length >= rulesOf(ended).shortest)) {
+        await client.query('insert into online_results (id, game, winner, loser) values ($1, $2, $3, $4) on conflict do nothing',
+            [roundId, game, players[winner - 1], players[otherSeat(winner) - 1]]);
     }
 }
 

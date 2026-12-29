@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/forrest-s/just-games/actions/workflows/tests.yml/badge.svg)](https://github.com/forrest-s/just-games/actions/workflows/tests.yml)
 
-Card, dice, board and puzzle games that run in your browser. There are no ads and no sign-up is needed. You can also invite a friend to play Four in a Row online. If you do sign in, your games and records follow you between devices, and you can play the daily word and join the leaderboards.
+Card, dice, board and puzzle games that run in your browser. There are no ads and no sign-up is needed. You can also invite a friend to play Four in a Row, Checkers or Sea Battle online. If you do sign in, your games and records follow you between devices, and you can play the daily word and join the leaderboards.
 
 **[Play it here](https://forrest-s.github.io/just-games/)**
 
@@ -35,7 +35,8 @@ flowchart LR
 - **The browser comes first.** Games save on the device and sync in the background, so they never wait for the server and still work when it's down.
 - **Nothing is counted twice.** Each game gets a random ID when it starts. The server stores finished games, not totals, and works records and streaks out from them in [SQL](server/migrations/001_accounts.sql). A result sent again after a lost connection changes nothing.
 - **Devices don't overwrite each other.** Every save has a revision number, and a change based on an old one is turned down. The copy played most recently wins, but a game being played asks first.
-- **The server runs online games.** The browser only asks to make a move. The server locks the game, checks the move and saves it before telling both players. It always sends the whole game, so a browser that lost its connection only has to ask again. A move sent twice is only played once.
+- **The server runs online games.** The browser only asks to make a move. The server locks the game, checks the move and saves it before telling both players. It always sends the whole game, so a browser that lost its connection only has to ask again. A move sent twice is only played once. In Sea Battle, it never sends one player where the other's ships are.
+- **One copy of the rules.** The browser and the server run the same file for Checkers and Sea Battle, so they can't disagree. Four in a Row and Five Letters have a copy on each side, and tests check that they match.
 - **Leaderboards only use what the server saw.** Scores worked out in a browser can be faked, so those stay as private records. The server runs online games and marks the daily word, and doesn't send the word until your game is over. Places are worked out in SQL when asked for, never stored. Only 3 wins a month against the same person count, so friends can't trade them.
 - **No passwords to protect.** Signing in uses Google, with PKCE between the site and the API and between the API and Google. The database only holds hashes of session tokens.
 - **One account can't use up the server.** There are limits on what each account can store and send, and saves are compressed in the browser, which makes them about 40 times smaller.
@@ -72,6 +73,8 @@ You can play all of these against the computer, or with 2 to 4 people sharing a 
 | Game | Players | About |
 |---|---|---|
 | Four in a Row | 1 or 2 | Line up four discs, against a computer with three levels or a friend, on the same screen or online |
+| Checkers | 1 or 2 | Jump the other side's pieces and get yours crowned, against a computer with three levels or a friend, on the same screen or online |
+| Sea Battle | 1 or 2 | Hide your ships and find theirs first, against a computer with three levels or a friend online |
 
 ### Puzzles
 
@@ -81,12 +84,13 @@ You can play all of these against the computer, or with 2 to 4 people sharing a 
 | Minesweeper | Beginner, Intermediate and Expert, and the first click is always safe |
 | 2048 | Slide and merge the tiles until you reach 2048 |
 | Five Letters | Guess the hidden word in six tries, with random words or one a day that is the same for everyone |
+| Word Search | Find every hidden word, with Easy, Medium and Hard grids on 12 themes |
 
 New to a game? Look for "How to play" below the board.
 
 Every game saves itself when you leave, so you can switch to another and pick it up again later. Without an account, saves stay in the browser you played in.
 
-The **Records** page keeps your best scores and times, and how many games you've won. The **Leaderboards** page ranks online Four in a Row and the daily word. You only appear there if you choose to.
+The **Records** page keeps your best scores and times, and how many games you've won. The **Leaderboards** page ranks online games and the daily word. You only appear there if you choose to.
 
 ## Make it yours
 
@@ -146,6 +150,7 @@ shared/
   base.css                      styles used on every page
   backend.js                    every request to the API
   online.js                     the live connection for online games
+  online-page.js, online.css    inviting, joining and rematches, for every online game
   sync.js                       keeps records and games the same on every device
   records.js                    best scores, times and wins for every game
   timer.js                      the clock for games that record a time
@@ -186,6 +191,7 @@ Much of the work may already be done:
 |---|---|---|
 | Solitaire-style card game | [`shared/cards/table.js`](shared/cards/table.js) handles dragging, clicking, undo and winning | [Golf](games/golf/script.js) |
 | Turn-based dice game | [`shared/dice/game.js`](shared/dice/game.js) handles players, turns, scores and the computer's pauses | [Pig](games/pig/script.js) |
+| Online board game | [`shared/online-page.js`](shared/online-page.js) handles everything but the board, and [`server/src/boards.ts`](server/src/boards.ts) has the server's side | [Checkers](games/checkers/online.js) |
 | Grid puzzle | [`shared/puzzle.js`](shared/puzzle.js) has arrow key movement and the difficulty menu's check | [Minesweeper](games/minesweeper/script.js) |
 
 The comments at the top of each shared file explain its options.

@@ -30,9 +30,9 @@ function openBrowser(token: string, server = api) {
         game: null as any, problems: [] as string[], isOpen: false, isGone: false, answers: 0,
         isOnline: true,
         losesAnswers: false,
-        play(column: number) {
+        play(move: unknown) {
             const { round, moves } = browser.game;
-            return browser.send({ type: 'move', round, number: moves.length, column });
+            return browser.send({ type: 'move', round, number: moves.length, move });
         },
         send: (_message: object): boolean => false,
         // As when a phone loses its signal.
@@ -70,8 +70,8 @@ function openBrowser(token: string, server = api) {
 }
 
 type Send = ReturnType<typeof api.sendAs>;
-async function startGame({ host = api.sendAs(), guest = api.sendAs() }: { host?: Send; guest?: Send } = {}) {
-    const { code, token } = (await host('POST', '/online/games')).body;
+async function startGame({ host = api.sendAs(), guest = api.sendAs(), game }: { host?: Send; guest?: Send; game?: string } = {}) {
+    const { code, token } = (await host('POST', '/online/games', game && { game })).body;
     const joined = (await guest('POST', `/online/games/${code}/join`)).body;
     const [one, two] = [openBrowser(token), openBrowser(joined.token)];
     await until(() => one.game?.isHere[1] && two.game?.isHere[0], 'both here');
@@ -118,7 +118,7 @@ describe('an invite', () => {
         await ann.send('PATCH', '/me', { name: 'Ann' });
         const { code } = (await ann.send('POST', '/online/games')).body;
         const guest = api.sendAs();
-        assert.deepEqual((await guest('GET', `/online/games/${code}`)).body, { host: 'Ann', isFull: false });
+        assert.deepEqual((await guest('GET', `/online/games/${code}`)).body, { game: 'four-in-a-row', host: 'Ann', isFull: false });
         const answers = await Promise.all([1, 2, 3].map(() => guest('POST', `/online/games/${code}/join`)));
         assert.deepEqual(answers.map(({ status }) => status).sort(), [201, 409, 409]);
         assert.equal((await guest('GET', `/online/games/${code}`)).body.isFull, true);
@@ -164,7 +164,7 @@ describe('playing', () => {
         one.play(0);
         await until(() => one.problems.length === 1);
         assert.match(one.problems[0]!, /full/);
-        for (const column of [-1, 7, 1.5, '1']) one.play(column as number);
+        for (const column of [-1, 7, 1.5, '1']) one.play(column);
         await until(() => one.problems.length === 5);
         assert.equal(one.game.moves.length, 6);
         assert.equal(two.game.moves.length, 6);
@@ -172,7 +172,7 @@ describe('playing', () => {
 
     test('only the first of several moves at once counts', async () => {
         const { one, two } = await startGame();
-        for (const column of [1, 2, 3]) one.send({ type: 'move', round: 1, number: 0, column });
+        for (const column of [1, 2, 3]) one.send({ type: 'move', round: 1, number: 0, move: column });
         await until(() => one.answers >= 4 && two.game.moves.length === 1);
         await sleep(100);
         assert.equal(two.game.moves.length, 1);
@@ -206,7 +206,7 @@ describe('playing', () => {
     test('nothing private is sent', async () => {
         const { one } = await startGame({ host: (await api.signIn('private@example.test')).send });
         assert.deepEqual(Object.keys(one.game).sort(),
-            ['firstSeat', 'hasJoined', 'isHere', 'moves', 'names', 'rematchBy', 'round', 'seat', 'winner']);
+            ['firstSeat', 'game', 'gaveUp', 'hasJoined', 'isHere', 'moves', 'names', 'rematchBy', 'round', 'seat', 'winner']);
         const { rows } = await api.pool.query('select * from online_games');
         assert.ok(rows.length > 0);
     });
@@ -232,7 +232,7 @@ describe('losing the connection', () => {
         one.cutOff();
         one.losesAnswers = false;
         await until(() => one.game.moves.length === 1, 'it sees its own move');
-        one.send({ type: 'move', round: 1, number: 0, column: 3 });
+        one.send({ type: 'move', round: 1, number: 0, move: 3 });
         await sleep(100);
         assert.deepEqual([one.game.moves, two.game.moves], [[3], [3]]);
         assert.deepEqual(one.problems, []);
@@ -331,6 +331,112 @@ describe('records', () => {
     });
 });
 
+describe('Checkers', () => {
+    const { checkers } = openPage({ files: ['../games/checkers/rules'] });
+
+    test('a whole game is checked, saved and counted', async () => {
+        const [ann, bob] = [await api.signIn('ann-c@example.test'), await api.signIn('bob-c@example.test')];
+        const { one, two } = await startGame({ host: ann.send, guest: bob.send, game: 'checkers' });
+        let state = checkers.replay([], 1);
+        while (state.winner === null) {
+            const moves = checkers.legalMoves(state.cells, state.turn);
+            const move = copy(moves[Math.floor(Math.random() * moves.length)]);
+            const [player, other] = state.turn === 1 ? [one, two] : [two, one];
+            player.play(move);
+            state = checkers.play(state, move);
+            await until(() => other.game.moves.length === state.count, `move ${state.count}: ${player.problems}`);
+            // Stops a very long game before the limit on messages.
+            if (state.count % 100 === 0) break;
+        }
+        assert.deepEqual([one.game.winner, two.game.winner], [state.winner, state.winner]);
+        assert.deepEqual(copy(checkers.replay(one.game.moves, 1)), copy(state));
+        if (state.winner === null) return;
+        const { online } = (await ann.send('GET', '/records')).body.checkers;
+        assert.deepEqual([online.played, online.won], [1, state.winner === 1 ? 1 : 0]);
+        const { rows } = await api.pool.query("select winner from online_results where game = 'checkers'");
+        assert.equal(rows.length, state.winner === 0 ? 0 : 1);
+    });
+
+    test('moves against the rules are turned down', async () => {
+        const { one, two } = await startGame({ game: 'checkers' });
+        for (const move of [[40, 40], [40, 32], [40, 26], [17, 24], [40], [], 40, [40, 33, 26]]) one.play(move);
+        await until(() => one.problems.length === 8);
+        one.play([40, 33]);
+        await until(() => two.game.moves.length === 1);
+        assert.deepEqual(two.game.moves, [[40, 33]]);
+        assert.equal(two.game.game, 'checkers');
+    });
+});
+
+describe('Sea Battle', () => {
+    const fleet = [[0, false], [10, false], [20, false], [30, false], [40, false]];
+    const other = [[90, false], [80, false], [70, false], [60, false], [50, false]];
+    const setUp = (browser: any, setup: unknown) => browser.send({ type: 'setup', round: browser.game.round, setup });
+
+    test('waits for both fleets, and never shows the other one', async () => {
+        const { one, two } = await startGame({ game: 'sea-battle' });
+        one.play(5); // too early
+        setUp(one, [[0, false]]);
+        await until(() => one.problems.length === 1);
+        setUp(one, fleet);
+        await until(() => two.game.ready[0]);
+        assert.deepEqual([one.game.fleets, two.game.fleets], [[fleet, null], [null, null]]);
+        setUp(one, other); // can't be changed
+        setUp(two, other);
+        await until(() => one.game.ready[1] && two.game.ready[1]);
+        assert.deepEqual([one.game.fleets, two.game.fleets, one.game.moves], [[fleet, null], [null, other], []]);
+        assert.ok(!('setups' in one.game) && !('setups' in two.game));
+
+        await playAll({ one, two }, [90, 99, 50, 98, 51]);
+        assert.deepEqual(two.game.hits, [true, false, true, false, true]);
+        assert.deepEqual([one.game.sunk, one.game.fleets[1]], [[[], [{ ship: 4, place: [50, false] }]], null]);
+        two.play(99);
+        await until(() => two.problems.length === 1);
+        assert.match(two.problems[0]!, /already/);
+        two.send({ type: 'give-up', round: 1 });
+        await until(() => one.game.winner === 1);
+        assert.deepEqual([one.game.gaveUp, one.game.fleets], [true, [fleet, other]]);
+    });
+
+    test('is won by sinking everything, and a rematch starts with new fleets', async () => {
+        const { one, two } = await startGame({ game: 'sea-battle' });
+        setUp(one, fleet);
+        setUp(two, fleet);
+        await until(() => one.game.ready[1] && two.game.ready[0]);
+        const targets = [0, 1, 2, 3, 4, 10, 11, 12, 13, 20, 21, 22, 30, 31, 32, 40, 41];
+        await playAll({ one, two }, targets.flatMap((cell, i) => (i < 16 ? [cell, 99 - i] : [cell])));
+        assert.deepEqual([one.game.winner, two.game.winner, one.game.gaveUp], [1, 1, false]);
+        one.send({ type: 'rematch', round: 1 });
+        two.send({ type: 'rematch', round: 1 });
+        await until(() => one.game.round === 2 && two.game.round === 2);
+        assert.deepEqual([one.game.ready, one.game.fleets, one.game.hits], [[false, false], [null, null], []]);
+    });
+
+    test('fleets against the rules are turned down', async () => {
+        const { one, two } = await startGame({ game: 'sea-battle' });
+        const rest = fleet.slice(1);
+        const bad = [
+            null, undefined, {}, 'fleet', 5, [null, null, null, null, null], [[0.5, false], ...rest], [[-1, false], ...rest],
+            [[100, true], ...rest], [['0', false], ...rest], [[0, 1], ...rest], [[0, false, 1], ...rest], [[6, false], ...rest],
+            [[60, true], ...rest], [[10, false], ...rest], [...fleet, [90, false]]
+        ];
+        for (const setup of bad) setUp(one, setup);
+        await until(() => one.problems.length === bad.length, `${one.problems.length} of ${bad.length}`);
+        setUp(one, fleet); // still connected
+        await until(() => two.game.ready[0]);
+        assert.deepEqual(one.game.fleets, [fleet, null]);
+    });
+
+    test('giving up before placing ships works, and shows nothing', async () => {
+        const { one, two } = await startGame({ game: 'sea-battle' });
+        setUp(one, fleet);
+        await until(() => two.game.ready[0]);
+        two.send({ type: 'give-up', round: 1 });
+        await until(() => two.game.winner === 1);
+        assert.deepEqual(two.game.fleets, [null, null]);
+    });
+});
+
 describe('misuse', () => {
     const status = (url: string, options: object) => new Promise<string>(resolve => {
         const socket = new WebSocket(url.replace('http', 'ws'), options as any);
@@ -343,6 +449,7 @@ describe('misuse', () => {
         assert.equal(await status(`${api.url}/online`, { headers: { Origin: 'https://evil.test' } }), 'refused');
         assert.equal(await status(`${api.url}/online`, {}), 'refused');
         assert.equal(await status(`${api.url}/other`, { headers }), 'refused');
+        assert.equal((await api.sendAs()('POST', '/online/games', { game: 'chess' })).status, 400);
     });
 
     test('each address can only do so much', async () => {

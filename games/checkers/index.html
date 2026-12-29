@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkers | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/backend.js" defer></script>
+    <script src="../../shared/timer.js" defer></script>
+    <script src="../../shared/records.js" defer></script>
+    <script src="../../shared/sync.js" defer></script>
+    <script src="../../shared/games.js" defer></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="computer.js" defer></script>
+    <script src="board.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Checkers</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <button type="button" id="undo" class="button-quiet">Undo</button>
+            <label>Opponent
+                <select id="opponents">
+                    <option value="easy">Computer: Easy</option>
+                    <option value="medium">Computer: Medium</option>
+                    <option value="hard">Computer: Hard</option>
+                    <option value="person">Another person</option>
+                </select>
+            </label>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div id="board" class="board" role="group" aria-label="Board"></div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Pieces move diagonally forward, one square at a time, and only on the dark squares.</li>
+                <li>Jump over the other player's piece to take it. If you can jump, you have to, and you keep jumping for as long as that piece can.</li>
+                <li>A piece that reaches the far side becomes a king and can also move backward. That ends its turn.</li>
+                <li>You win by taking every piece, or by leaving the other player with no move.</li>
+                <li>It is a draw after 40 moves each without a jump or a normal piece moving.</li>
+                <li>Pick a piece, then where it goes. Pieces that can move have a bright edge.</li>
+                <li>On a keyboard, use the arrow keys to move around the board and Enter to pick.</li>
+                <li>Players take turns at going first.</li>
+                <li>Your game is saved if you leave the page.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

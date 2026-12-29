@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sea Battle | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/backend.js" defer></script>
+    <script src="../../shared/timer.js" defer></script>
+    <script src="../../shared/records.js" defer></script>
+    <script src="../../shared/sync.js" defer></script>
+    <script src="../../shared/games.js" defer></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/puzzle.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="computer.js" defer></script>
+    <script src="board.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Sea Battle</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <label>Opponent
+                <select id="opponents">
+                    <option value="easy">Computer: Easy</option>
+                    <option value="medium">Computer: Medium</option>
+                    <option value="hard">Computer: Hard</option>
+                </select>
+            </label>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="seas">
+            <section id="their-side">
+                <h2 id="their-title">Their sea</h2>
+                <div id="their-sea" class="sea" role="group" aria-labelledby="their-title"></div>
+                <ul id="their-ships" class="ships-left" aria-label="Their ships"></ul>
+            </section>
+            <section id="my-side">
+                <h2 id="my-title">Your sea</h2>
+                <div id="my-sea" class="sea" role="group" aria-labelledby="my-title"></div>
+                <div id="placing" class="toolbar" hidden>
+                    <button type="button" id="shuffle" class="button-quiet">Shuffle</button>
+                    <button type="button" id="ready" class="button">Ready</button>
+                </div>
+                <ul id="my-ships" class="ships-left" aria-label="Your ships"></ul>
+            </section>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Place your five ships, then take turns firing at the other player's sea. You can't see where their ships are.</li>
+                <li>A dot is a miss and a cross is a hit. A ship sinks once every part of it has been hit.</li>
+                <li>The first to sink all five ships wins.</li>
+                <li>To place a ship, drag it, or tap it to turn it. Shuffle puts them all somewhere new. Ships can touch, but not overlap.</li>
+                <li>On a keyboard, use the arrow keys to move around a sea. Enter fires, or turns a ship while placing, and Shift with an arrow key moves the ship.</li>
+                <li>You and the computer take turns at going first.</li>
+                <li>Easy fires at random, Medium follows up its hits, and Hard works out where your ships are likely to be.</li>
+                <li>Your game is saved if you leave the page.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

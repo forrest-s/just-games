@@ -1,7 +1,7 @@
 // Live online games. Browsers create and join a game with ordinary requests, then keep a
 // WebSocket open, so each move reaches the other player as it happens.
 //
-// The browser sends { type: 'hello', token } first, then 'move', 'give-up' or 'rematch', and
+// The browser sends { type: 'hello', token } first, then 'move', 'setup', 'give-up' or 'rematch', and
 // 'look' now and then to show it's still there. The answer is always the whole game, which is
 // small, so a browser that missed something is right again after the next message.
 import type { IncomingMessage, Server } from 'node:http';
@@ -11,11 +11,12 @@ import type { Pool } from 'pg';
 import { type WebSocket, WebSocketServer } from 'ws';
 import { z } from 'zod';
 import { findPlayer } from './auth.ts';
+import { boardGames } from './boards.ts';
 import type { Config } from './config.ts';
 import { describe, HttpError } from './errors.ts';
-import { COLUMNS, ROWS, type Seat } from './four-in-a-row.ts';
+import type { Seat } from './four-in-a-row.ts';
 import { addressKey, createTally, type Limits, type Tally } from './limits.ts';
-import { act, createGame, deleteOldGames, findGame, findInvite, findSeat, type Game, joinGame } from './online-games.ts';
+import { act, createGame, deleteOldGames, findGame, findInvite, findSeat, type Game, joinGame, rulesOf } from './online-games.ts';
 
 const QUIET = 90_000; // ms without a message before a connection counts as lost. Browsers send one every 25 seconds, or every minute from a hidden tab
 const HELLO = 10_000; // ms to say which game it's for
@@ -31,12 +32,15 @@ const message = z.discriminatedUnion('type', [
     z.object({ type: z.literal('hello'), token: secret }),
     z.object({ type: z.literal('look') }),
     z.object({
-        type: z.literal('move'), round, number: z.number().int().min(0).max(COLUMNS * ROWS),
-        column: z.number().int().min(0).max(COLUMNS - 1)
+        type: z.literal('move'), round, number: z.number().int().min(0).max(500),
+        move: z.union([z.number(), z.array(z.number()).max(20)]) // checked by the game's own rules
     }),
+    z.object({ type: z.literal('setup'), round, setup: z.unknown() }),
     z.object({ type: z.literal('give-up'), round }),
     z.object({ type: z.literal('rematch'), round })
 ]);
+
+const newGame = z.object({ game: z.enum(Object.keys(boardGames)).default('four-in-a-row') }).default({ game: 'four-in-a-row' });
 
 type Client = { socket: WebSocket; seat: Seat; token: string };
 type Room = { game: Game; clients: Set<Client> }; // a game that someone has open
@@ -54,10 +58,11 @@ export function createOnline(config: Config, pool: Pool, limits: Limits, wrongTo
     router.post('/games', async (request, response) => {
         const address = addressKey(request.ip);
         if (created.get(address) >= limits.gamesPerHour) throw new HttpError(429, 'Too many new games');
+        const { game } = newGame.parse(request.body);
         const player = await findPlayer(pool, request);
         created.add(address, 1);
         await deleteOldGames(pool); // a good moment, as the database is awake
-        response.status(201).json(await createGame(pool, player?.id ?? null));
+        response.status(201).json(await createGame(pool, game, player?.id ?? null));
     });
 
     router.get('/games/:code', async (request, response) => {
@@ -77,11 +82,12 @@ export function createOnline(config: Config, pool: Pool, limits: Limits, wrongTo
         if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(data));
     };
 
-    // Leaves out the IDs, which are nobody else's business.
+    // Leaves out the IDs and what each player set up, which are nobody else's business. A game
+    // with something to hide adds what this player may see.
     function gameFor({ game, clients }: Room, seat: Seat) {
-        const { id: _id, roundId: _roundId, players: _players, version: _version, ...rest } = game;
+        const { id: _id, roundId: _roundId, players: _players, version: _version, setups: _setups, ...rest } = game;
         const isHere = (seat: Seat) => [...clients].some(client => client.seat === seat);
-        return { type: 'game', game: { ...rest, seat, isHere: [isHere(1), isHere(2)] } };
+        return { type: 'game', game: { ...rest, ...rulesOf(game).view?.(game, seat, game.winner !== null), seat, isHere: [isHere(1), isHere(2)] } };
     }
 
     function tellAll(room: Room) {

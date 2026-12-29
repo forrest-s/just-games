@@ -118,6 +118,22 @@ JG.games = [
         icon: '🔴🟡'
     },
     {
+        id: 'checkers',
+        name: 'Checkers',
+        description: 'Jump the other side\'s pieces and get yours crowned. Play the computer, or a friend here or online.',
+        category: 'board',
+        ready: true,
+        icon: '👑'
+    },
+    {
+        id: 'sea-battle',
+        name: 'Sea Battle',
+        description: 'Hide your ships and find theirs first. Play the computer, or a friend online.',
+        category: 'board',
+        ready: true,
+        icon: '🚢'
+    },
+    {
         id: 'sudoku',
         name: 'Sudoku',
         description: 'Fill the grid with 1 to 9, with no repeats. Easy, medium or hard.',
@@ -148,6 +164,14 @@ JG.games = [
         category: 'puzzles',
         ready: true,
         icon: '🔤'
+    },
+    {
+        id: 'word-search',
+        name: 'Word Search',
+        description: 'Find the hidden words in a grid of letters. Easy, medium or hard.',
+        category: 'puzzles',
+        ready: true,
+        icon: '🔎'
     }
 ];
 

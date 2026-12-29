@@ -10,7 +10,7 @@ JG.sync = (() => {
     const EVERY = 30 * 1000; // ms between checks for something to send
     const RETRY = 2 * 60 * 1000; // ms to wait after the server couldn't be reached
     const MOST_RESULTS = 500; // that the server takes at once
-    const UNSYNCED = ['records', 'sync', 'online']; // these stay in this browser
+    const UNSYNCED = ['records', 'sync', 'online', 'leaderboards']; // these stay in this browser
 
     const { storage } = JG;
     const session = JG.account.read();

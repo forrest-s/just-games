@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="../../shared/base.css">
     <link rel="stylesheet" href="../../shared/cards/cards.css">
     <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/online.css">
     <link rel="stylesheet" href="styles.css">
     <!-- Not deferred: applies the saved appearance before the page is drawn. -->
     <script src="../../shared/core.js"></script>
@@ -15,12 +16,13 @@
     <script src="../../shared/cards/decks.js"></script>
     <script src="../../shared/dice/styles.js"></script>
     <script src="../../shared/backend.js" defer></script>
-    <script src="../../shared/online.js" defer></script>
     <script src="../../shared/timer.js" defer></script>
     <script src="../../shared/records.js" defer></script>
     <script src="../../shared/sync.js" defer></script>
     <script src="../../shared/games.js" defer></script>
     <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/online.js" defer></script>
+    <script src="../../shared/online-page.js" defer></script>
     <script src="computer.js" defer></script>
     <script src="board.js" defer></script>
     <script src="online.js" defer></script>
@@ -29,42 +31,8 @@
     <site-header></site-header>
     <main class="page game-page">
         <h1>Four in a Row Online</h1>
-        <div class="toolbar">
-            <button type="button" id="rematch" class="button" hidden>Rematch</button>
-            <button type="button" id="give-up" class="button-quiet" hidden>Give Up</button>
-            <button type="button" id="new-invite" class="button-quiet" hidden>New Invite</button>
-            <a href="index.html" class="button-quiet">Play the Computer</a>
-            <a href="../../leaderboards.html" class="button-quiet">Leaderboards</a>
-        </div>
-        <p id="message" class="message" role="status"></p>
-
-        <section id="start" class="online-card" hidden>
-            <p>Play a friend on another device. You make a game and send them a link. Neither of you needs an account.</p>
-            <button type="button" id="create" class="button">Create Game</button>
-            <p class="online-note">You will appear as <strong class="own-name"></strong>.<span class="name-hint"> To use a name, sign in and choose one on the <a href="../../account.html">Account page</a>.</span></p>
-        </section>
-
-        <section id="join" class="online-card" hidden>
-            <p><strong id="host"></strong> invited you to a game.</p>
-            <button type="button" id="join-game" class="button">Join Game</button>
-            <p class="online-note">You will appear as <strong class="own-name"></strong>.<span class="name-hint"> To use a name, sign in and choose one on the <a href="../../account.html">Account page</a>.</span></p>
-        </section>
-
-        <section id="invite" class="online-card" hidden>
-            <label for="link">Send this link to your friend</label>
-            <input type="text" id="link" class="text-field" readonly>
-            <div class="online-buttons">
-                <button type="button" id="copy" class="button">Copy Link</button>
-                <button type="button" id="share" class="button-quiet" hidden>Share</button>
-            </div>
-            <p class="online-note">The first person to open it and press Join plays you. You can close this page and come back.</p>
-        </section>
-
-        <div id="players" class="online-players" hidden>
-            <p><span class="disc" data-player="1"></span> <span id="player-1"></span></p>
-            <p><span class="disc" data-player="2"></span> <span id="player-2"></span></p>
-        </div>
-        <div id="board" class="board" role="group" aria-label="Board" hidden></div>
+        <div id="online"></div>
+        <div id="board" class="board online-board" role="group" aria-label="Board" hidden></div>
         <details class="rules">
             <summary>How to play</summary>
             <ul>

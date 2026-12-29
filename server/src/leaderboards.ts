@@ -2,6 +2,7 @@
 import type { Request, Response } from 'express';
 import type { Pool } from 'pg';
 import { findPlayer } from './auth.ts';
+import { boardGames } from './boards.ts';
 import { SECONDS_LEFT } from './daily.ts';
 
 const KEPT_FOR = 60_000; // ms to use the same copy, so that a busy page doesn't keep the database awake
@@ -22,7 +23,8 @@ const MONTH = "date_trunc('month', now() at time zone 'UTC')";
 const ONLINE = `
     with ${LISTED},
     this_month as (
-        select winner, loser, finished_at from online_results where finished_at >= ${MONTH} at time zone 'UTC'
+        select winner, loser, finished_at from online_results
+        where game = $1 and finished_at >= ${MONTH} at time zone 'UTC'
     ),
     wins as (
         select id, sum(counted) as wins from (
@@ -64,11 +66,14 @@ export function createLeaderboards(pool: Pool) {
     let latest: { loadedAt: number; boards: ReturnType<typeof load> } | null = null;
 
     async function load() {
-        const [online, today, month, date] = await Promise.all([
-            pool.query<Row>(ONLINE), pool.query<Row>(DAILY_TODAY), pool.query<Row>(DAILY_MONTH),
-            pool.query(`select to_char(now() at time zone 'UTC', 'YYYY-MM') as month, ${SECONDS_LEFT} as left`)
+        const games = Object.keys(boardGames);
+        const [today, month, date, ...online] = await Promise.all([
+            pool.query<Row>(DAILY_TODAY), pool.query<Row>(DAILY_MONTH),
+            pool.query(`select to_char(now() at time zone 'UTC', 'YYYY-MM') as month, ${SECONDS_LEFT} as left`),
+            ...games.map(game => pool.query<Row>(ONLINE, [game]))
         ]);
-        return { month: date.rows[0].month as string, lists: { online: online.rows, today: today.rows, month: month.rows },
+        return { month: date.rows[0].month as string, lists: { today: today.rows, month: month.rows },
+            games: games.map((game, i) => [game, online[i]!.rows] as const),
             endsAt: Date.now() + date.rows[0].left * 1000 };
     }
 
@@ -90,14 +95,14 @@ export function createLeaderboards(pool: Pool) {
 
         async show(request: Request, response: Response) {
             const player = await findPlayer(pool, request);
-            const { month, lists } = await read();
+            const { month, lists, games } = await read();
             const board = (rows: Row[]) => {
                 // The IDs stay here. `isMine` marks the player's own row.
                 const all = rows.map(({ id, ...row }) => ({ ...row, isMine: id === player?.id }));
                 const mine = all.findIndex(row => row.isMine);
                 return { top: all.slice(0, SHOWN), mine: mine >= SHOWN ? all[mine] : null };
             };
-            response.json({ month, online: board(lists.online), today: board(lists.today), daily: board(lists.month) });
+            response.json({ month, games: Object.fromEntries(games.map(([game, rows]) => [game, board(rows)])), today: board(lists.today), daily: board(lists.month) });
         }
     };
 }

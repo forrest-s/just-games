@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Search | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/backend.js" defer></script>
+    <script src="../../shared/timer.js" defer></script>
+    <script src="../../shared/records.js" defer></script>
+    <script src="../../shared/sync.js" defer></script>
+    <script src="../../shared/games.js" defer></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/puzzle.js" defer></script>
+    <script src="words.js" defer></script>
+    <script src="generator.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Word Search</h1>
+        <div class="toolbar">
+            <button type="button" id="new-game" class="button">New Game</button>
+            <button type="button" id="hint" class="button-quiet">Hint</button>
+            <label>Difficulty
+                <select id="level">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </label>
+            <p>Time: <span id="time">0:00</span></p>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <div class="word-search">
+            <div class="grid-frame">
+                <svg id="lines" class="lines" aria-hidden="true"></svg>
+                <div id="grid" class="grid" role="group" aria-label="Letters"></div>
+            </div>
+            <section class="word-list">
+                <h2><span id="theme"></span>: <span id="left"></span></h2>
+                <ul id="words"></ul>
+            </section>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Find every word in the list. Drag from one end of a word to the other, or tap the first letter and then the last.</li>
+                <li>Easy has 8 words that go across or down. Medium has 12, and some are diagonal. Hard has 16 in a bigger grid, and they can also run backward.</li>
+                <li>Words can cross and share letters. It doesn't matter which end you start from.</li>
+                <li>A hint marks where a word begins. You can still win, but the time won't count as a record.</li>
+                <li>On a keyboard, use the arrow keys to move, Enter to pick each end of a word, and Escape to let go.</li>
+                <li>Your game is saved if you leave the page.</li>
+            </ul>
+        </details>
+    </main>
+    <dialog id="win-dialog" class="win-dialog">
+        <h2>You found them all!</h2>
+        <p>You finished in <span id="win-time"></span>.</p>
+        <form method="dialog">
+            <button id="play-again" class="button">New Game</button>
+        </form>
+    </dialog>
+</body>
+</html>

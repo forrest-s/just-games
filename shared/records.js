@@ -33,6 +33,8 @@ JG.records = {
         'shut-the-box': { best: ['lowScore'] },
         'ship-captain-crew': { counts: 'all', streak: true },
         'four-in-a-row': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', online: 'Online' }, counts: 'all', streak: true },
+        checkers: { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', online: 'Online' }, counts: 'all', streak: true },
+        'sea-battle': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', online: 'Online' }, counts: 'all', streak: true },
         sudoku: { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, best: ['time'], counts: 'wins' },
         minesweeper: {
             levels: { beginner: 'Beginner', intermediate: 'Intermediate', expert: 'Expert' },
@@ -40,7 +42,8 @@ JG.records = {
             counts: 'all'
         },
         2048: { best: ['score', 'tile'] },
-        'five-letters': { levels: { all: 'Random words', daily: 'Daily word' }, counts: 'all', streak: true, averageGuesses: true }
+        'five-letters': { levels: { all: 'Random words', daily: 'Daily word' }, counts: 'all', streak: true, averageGuesses: true },
+        'word-search': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, best: ['time'], counts: 'wins' }
     },
 
     // The game being played, by game id: { id, isCounted }. Its own ID goes with it to other

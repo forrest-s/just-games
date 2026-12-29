@@ -153,7 +153,7 @@ describe('the online leaderboard', () => {
         await beat(bob, dan, 1);
         await beat(cat, dan, 1);
         await beat(dan, cat, 1);
-        const { online } = await boards();
+        const online = (await boards()).games['four-in-a-row'];
         assert.deepEqual(online.top.map(({ place, name, wins, losses }: any) => [place, name, wins, losses]),
             [[1, 'Ann', 2, 0], [2, 'Bob', 2, 2], [3, 'Cat', 1, 2], [3, 'Dan', 1, 2]]);
     });
@@ -163,26 +163,34 @@ describe('the online leaderboard', () => {
         await beat(ann, bob, 50);
         await beat(cat, ann, 2);
         await beat(cat, bob, 2);
-        assert.deepEqual(names((await boards()).online), ['1 Cat', '2 Ann']);
+        assert.deepEqual(names((await boards()).games['four-in-a-row']), ['1 Cat', '2 Ann']);
+    });
+
+    test('keeps each game apart', async () => {
+        const [ann, bob] = [await join('Ann'), await join('Bob')];
+        await beat(ann, bob);
+        await api.pool.query("insert into online_results (id, game, winner, loser) values (gen_random_uuid(), 'checkers', $1, $2)", [bob.player.id, ann.player.id]);
+        const { games } = await boards();
+        assert.deepEqual([names(games['four-in-a-row']), names(games.checkers), names(games['sea-battle'])], [['1 Ann'], ['1 Bob'], []]);
     });
 
     test('starts again each month', async () => {
         const [ann, bob] = [await join('Ann'), await join('Bob')];
         const start = "date_trunc('month', now() at time zone 'UTC') at time zone 'UTC'";
         await beat(ann, bob, 1, `${start} - interval '1 second'`);
-        assert.deepEqual(names((await boards()).online), []);
+        assert.deepEqual(names((await boards()).games['four-in-a-row']), []);
         await beat(ann, bob, 1, start);
-        assert.deepEqual(names((await boards()).online), ['1 Ann']);
+        assert.deepEqual(names((await boards()).games['four-in-a-row']), ['1 Ann']);
     });
 
     test('shows your own place when you are further down', async () => {
         const [loser, ...others] = [await join('Loser'), ...await Promise.all(Array.from({ length: 21 }, (_, i) => join(`Player ${i}`)))];
         for (const [i, person] of others.entries()) await beat(person, loser!, i === 0 ? 1 : 2);
-        const mine = (await boards(others[0]!.send)).online;
+        const mine = (await boards(others[0]!.send)).games['four-in-a-row'];
         assert.equal(mine.top.length, 20);
         assert.deepEqual([mine.mine.place, mine.mine.name], [21, 'Player 0']);
-        assert.equal((await boards()).online.mine, null);
-        const second = (await boards(others[1]!.send)).online;
+        assert.equal((await boards()).games['four-in-a-row'].mine, null);
+        const second = (await boards(others[1]!.send)).games['four-in-a-row'];
         assert.deepEqual([second.mine, second.top.filter((row: any) => row.isMine).length], [null, 1]);
     });
 });
@@ -218,7 +226,7 @@ describe('being listed', () => {
         await ann.send('PATCH', '/me', { name: 'Ann' });
         await beat(bob, ann);
         const before = await boards(ann.send);
-        assert.deepEqual([names(before.today), names(before.online)], [[], ['1 Bob']]);
+        assert.deepEqual([names(before.today), names(before.games['four-in-a-row'])], [[], ['1 Bob']]);
         assert.equal((await ann.send('PATCH', '/me', { isListed: true })).body.isListed, true);
         assert.equal((await ann.send('GET', '/me')).body.isListed, true);
         assert.deepEqual(names((await ann.send('GET', '/leaderboards')).body.today), ['1 Ann']);
@@ -249,11 +257,11 @@ describe('being listed', () => {
         assert.deepEqual(names((await boards()).today), ['1 Bob']);
         await bob.send('DELETE', '/records');
         const after = await boards();
-        assert.deepEqual([after.today.top, after.daily.top, after.online.top], [[], [], []]);
+        assert.deepEqual([after.today.top, after.daily.top, after.games['four-in-a-row'].top], [[], [], []]);
         // Clearing records doesn't give another try at today's word.
         assert.equal((await bob.send('GET', '/daily')).body.won, true);
         await beat(bob, ann);
-        assert.deepEqual(names((await boards()).online), ['1 Bob']);
+        assert.deepEqual(names((await boards()).games['four-in-a-row']), ['1 Bob']);
     });
 
     test('looking while others change things always works', async () => {

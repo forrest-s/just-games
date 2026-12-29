@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sea Battle Online | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/online.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/backend.js" defer></script>
+    <script src="../../shared/timer.js" defer></script>
+    <script src="../../shared/records.js" defer></script>
+    <script src="../../shared/sync.js" defer></script>
+    <script src="../../shared/games.js" defer></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/online.js" defer></script>
+    <script src="../../shared/online-page.js" defer></script>
+    <script src="../../shared/puzzle.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="board.js" defer></script>
+    <script src="online.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Sea Battle Online</h1>
+        <div id="online"></div>
+        <div class="seas online-board" hidden>
+            <section id="their-side">
+                <h2 id="their-title">Their sea</h2>
+                <div id="their-sea" class="sea" role="group" aria-labelledby="their-title"></div>
+                <ul id="their-ships" class="ships-left" aria-label="Their ships"></ul>
+            </section>
+            <section id="my-side">
+                <h2 id="my-title">Your sea</h2>
+                <div id="my-sea" class="sea" role="group" aria-labelledby="my-title"></div>
+                <div id="placing" class="toolbar" hidden>
+                    <button type="button" id="shuffle" class="button-quiet">Shuffle</button>
+                    <button type="button" id="ready" class="button">Ready</button>
+                </div>
+                <ul id="my-ships" class="ships-left" aria-label="Your ships"></ul>
+            </section>
+        </div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Place your five ships, then take turns firing at the other player's sea. You can't see where their ships are.</li>
+                <li>A dot is a miss and a cross is a hit. A ship sinks once every part of it has been hit.</li>
+                <li>The first to sink all five ships wins.</li>
+                <li>To place a ship, drag it, or tap it to turn it. Shuffle puts them all somewhere new. Ships can touch, but not overlap.</li>
+                <li>On a keyboard, use the arrow keys to move around a sea. Enter fires, or turns a ship while placing, and Shift with an arrow key moves the ship.</li>
+                <li>In a rematch, whoever went second goes first.</li>
+                <li>If you lose your connection or close the page, open it again in the same browser to carry on. Signing out leaves any games you started while signed in.</li>
+                <li>There is no undo, and no time limit. A game is deleted a week after the last move.</li>
+                <li>If you are signed in, finished games count towards your records once you have both made a move. Games between two signed-in players can also count on the <a href="../../leaderboards.html">leaderboards</a>.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

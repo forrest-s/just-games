@@ -47,12 +47,12 @@ JG.backend = (() => {
         through(Uint8Array.from(atob(text), letter => letter.charCodeAt(0)), new DecompressionStream('gzip')).json();
 
     // Asks as the signed-in player, or as a guest if there isn't one or their session has ended.
-    async function callAsAnyone(method, path) {
+    async function callAsAnyone(method, path, body) {
         try {
-            return await call(method, path, undefined, { isGuest: Boolean(JG.account.read()?.isExpired) });
+            return await call(method, path, body, { isGuest: Boolean(JG.account.read()?.isExpired) });
         } catch (error) {
             if (error.status !== 401) throw error;
-            return call(method, path, undefined, { isGuest: true });
+            return call(method, path, body, { isGuest: true });
         }
     }
 
@@ -100,7 +100,7 @@ JG.backend = (() => {
 
         // Online games. Creating one returns { code, token }, and joining one { token }.
         onlineUrl: `${url.replace(/^http/, 'ws')}/online`,
-        createGame: () => callAsAnyone('POST', '/online/games'),
+        createGame: game => callAsAnyone('POST', '/online/games', { game }), // the game's id
         findInvite: code => call('GET', `/online/games/${encodeURIComponent(code)}`, undefined, { isGuest: true }),
         joinGame: code => callAsAnyone('POST', `/online/games/${encodeURIComponent(code)}/join`),
 

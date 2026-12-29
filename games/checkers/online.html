@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkers Online | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="../../shared/online.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/backend.js" defer></script>
+    <script src="../../shared/timer.js" defer></script>
+    <script src="../../shared/records.js" defer></script>
+    <script src="../../shared/sync.js" defer></script>
+    <script src="../../shared/games.js" defer></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="../../shared/online.js" defer></script>
+    <script src="../../shared/online-page.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="board.js" defer></script>
+    <script src="online.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Checkers Online</h1>
+        <div id="online"></div>
+        <div id="board" class="board online-board" role="group" aria-label="Board" hidden></div>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Pieces move diagonally forward, one square at a time, and only on the dark squares.</li>
+                <li>Jump over the other player's piece to take it. If you can jump, you have to, and you keep jumping for as long as that piece can.</li>
+                <li>A piece that reaches the far side becomes a king and can also move backward. That ends its turn.</li>
+                <li>You win by taking every piece, or by leaving the other player with no move.</li>
+                <li>It is a draw after 40 moves each without a jump or a normal piece moving.</li>
+                <li>Pick a piece, then where it goes. Pieces that can move have a bright edge.</li>
+                <li>On a keyboard, use the arrow keys to move around the board and Enter to pick.</li>
+                <li>In a rematch, whoever went second goes first.</li>
+                <li>If you lose your connection or close the page, open it again in the same browser to carry on. Signing out leaves any games you started while signed in.</li>
+                <li>There is no undo, and no time limit. A game is deleted a week after the last move.</li>
+                <li>If you are signed in, finished games count towards your records once you have both made a move. Games between two signed-in players can also count on the <a href="../../leaderboards.html">leaderboards</a>.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

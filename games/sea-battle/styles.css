@@ -1,0 +1,132 @@
+.seas {
+    --water: min(40px, (100vw - 2.6rem) / 10);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: center;
+    gap: 1rem 2rem;
+}
+
+.seas[hidden],
+.seas [hidden] {
+    display: none;
+}
+
+.seas section {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+}
+
+.seas h2 {
+    font-size: 1.1rem;
+}
+
+.sea {
+    display: grid;
+    grid-template: repeat(10, var(--water)) / repeat(10, var(--water));
+    padding: 4px;
+    border-radius: 10px;
+    background: light-dark(#2f6f9f, #1d4663);
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.sea.active {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.water {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    background: none;
+    color: #ffffff;
+    font: inherit;
+    font-size: calc(var(--water) * 0.7);
+    font-weight: 800;
+    line-height: 1;
+    touch-action: manipulation; /* no zooming on a double tap */
+}
+
+.water:focus-visible {
+    z-index: 2;
+    outline-color: #ffffff;
+    outline-offset: -3px;
+}
+
+.water[aria-disabled="false"] {
+    cursor: pointer;
+}
+
+@media (hover: hover) {
+    .active .water[aria-disabled="false"]:hover {
+        background: rgb(255 255 255 / 0.3);
+    }
+}
+
+/* A dot for a miss and a cross for a hit, so they don't differ by colour alone. */
+.water[data-shot="miss"]::before {
+    content: "";
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.water[data-shot="hit"] {
+    background: rgb(196 32 45 / 0.85);
+}
+
+.water[data-shot="hit"]::before {
+    content: "✕";
+}
+
+.water.newest {
+    box-shadow: inset 0 0 0 3px #ffd65a;
+}
+
+.ship {
+    margin: 3px;
+    border: 2px solid #e8edf2;
+    border-radius: 999px;
+    background: #8b98a5;
+}
+
+.ship.sunk {
+    border-color: #1b1f24;
+    background: #3b434c;
+}
+
+/* While placing, dragging a ship shouldn't scroll the page. */
+#my-side:has(#placing:not([hidden])) .water[aria-disabled="false"] {
+    cursor: grab;
+    touch-action: none;
+}
+
+.ships-left {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.1rem 0.9rem;
+    max-width: calc(var(--water) * 10);
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+    list-style: none;
+}
+
+.ships-left s {
+    color: var(--muted);
+}
+
+/* Their sea matters most, so on a phone the player's own is smaller. */
+@media (max-width: 860px) {
+    .seas:has(#their-side:not([hidden])) #my-side {
+        --water: min(26px, (100vw - 2.6rem) / 10);
+    }
+}

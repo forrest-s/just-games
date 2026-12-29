@@ -40,6 +40,10 @@
     width: 100%;
 }
 
+.leaderboard-card select {
+    margin-left: 0.25rem;
+}
+
 .leaderboard-note {
     color: var(--muted);
 }

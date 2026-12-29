@@ -1,0 +1,99 @@
+.word-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: center;
+    gap: 1rem 1.75rem;
+}
+
+.grid-frame {
+    position: relative;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.grid {
+    --cell: min(44px, (100vw - 2.6rem) / var(--size));
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--size), var(--cell));
+    touch-action: none; /* dragging picks letters instead of scrolling */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.cell {
+    display: grid;
+    place-items: center;
+    width: var(--cell);
+    height: var(--cell);
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: calc(var(--cell) * 0.56);
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cell.anchor {
+    font-weight: 800;
+}
+
+.cell.hinted {
+    outline: 3px dashed var(--accent);
+    outline-offset: -3px;
+}
+
+.lines {
+    position: absolute;
+    inset: 6px;
+    width: calc(100% - 12px);
+    height: calc(100% - 12px);
+    pointer-events: none;
+}
+
+.lines line {
+    stroke: var(--accent);
+    stroke-width: 0.8;
+    stroke-linecap: round;
+    opacity: 0.25;
+}
+
+.lines .current {
+    opacity: 0.45;
+}
+
+.word-list h2 {
+    font-size: 1.15rem;
+}
+
+.word-list ul {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.2rem 1.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.word-list s {
+    color: var(--muted);
+}
+
+@media (max-width: 600px) {
+    .word-list {
+        width: 100%;
+    }
+
+    .word-list ul {
+        grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr));
+        gap: 0.15rem 0.5rem;
+        font-size: 0.9rem;
+    }
+}

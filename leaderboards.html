@@ -18,6 +18,7 @@
     <script src="shared/timer.js" defer></script>
     <script src="shared/records.js" defer></script>
     <script src="shared/sync.js" defer></script>
+    <script src="shared/games.js" defer></script>
     <script src="shared/header.js" defer></script>
     <script src="leaderboards.js" defer></script>
 </head>
@@ -45,8 +46,9 @@
                 <div id="daily"></div>
             </section>
             <section class="leaderboard-card">
-                <h2>Online Four in a Row: <span class="month"></span></h2>
-                <p class="leaderboard-note">Most wins between signed-in players. <a href="games/four-in-a-row/online.html">Invite a friend</a></p>
+                <h2>Online games: <span class="month"></span></h2>
+                <label>Game <select id="game"></select></label>
+                <p class="leaderboard-note">Most wins between signed-in players. <a id="invite">Invite a friend</a></p>
                 <div id="online"></div>
             </section>
         </div>
@@ -57,8 +59,8 @@
                 <li>Only results the server worked out itself are here, so nobody can send in a made-up score.</li>
                 <li>You only appear if you choose to. Your email address is never shown.</li>
                 <li>The monthly boards start again on the first of each month, and days change at midnight UTC.</li>
-                <li>Up to 3 wins a month against the same person count, and so do up to 3 losses. A game also needs at least 7 moves.</li>
-                <li>Equal scores share a place. In Four in a Row, fewer losses goes first when wins are equal.</li>
+                <li>Up to 3 wins a month against the same person count, and so do up to 3 losses. Giving up in the first few moves doesn't count.</li>
+                <li>Equal scores share a place. In online games, fewer losses goes first when wins are equal.</li>
                 <li>Clearing your records takes your results off the boards too.</li>
             </ul>
         </details>

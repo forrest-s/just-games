@@ -63,13 +63,34 @@
         }
     }
 
+    // One board for each game that can be played online.
+    let onlineBoards = {};
+    const gameSelect = find('game');
+
+    function showOnline() {
+        const ids = Object.keys(onlineBoards);
+        if (gameSelect.options.length === 0) {
+            gameSelect.append(...ids.map(id => new Option(JG.games.find(game => game.id === id).name, id)));
+            const saved = JG.storage.get('leaderboards.game');
+            if (ids.includes(saved)) gameSelect.value = saved;
+        }
+        find('online').replaceChildren(createBoard('online', onlineBoards[gameSelect.value]));
+        find('invite').href = `games/${gameSelect.value}/online.html`;
+    }
+    gameSelect.addEventListener('change', () => {
+        JG.storage.set('leaderboards.game', gameSelect.value, { isPlayed: false });
+        showOnline();
+    });
+
     async function load() {
         try {
             const boards = await JG.backend.getLeaderboards();
             const [year, month] = boards.month.split('-');
             const monthName = new Date(year, month - 1).toLocaleDateString('en-US', { month: 'long' });
             document.querySelectorAll('.month').forEach(element => { element.textContent = monthName; });
-            for (const id of Object.keys(COLUMNS)) find(id).replaceChildren(createBoard(id, boards[id]));
+            for (const id of ['today', 'daily']) find(id).replaceChildren(createBoard(id, boards[id]));
+            onlineBoards = boards.games;
+            showOnline();
             find('boards').hidden = false;
             if (message.textContent === 'Loading…') message.textContent = '';
         } catch (error) {

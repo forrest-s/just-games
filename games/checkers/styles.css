@@ -1,0 +1,93 @@
+.board {
+    --square: min(68px, (100vw - 2rem) / 8, max(38px, (100dvh - 330px) / 8));
+    display: grid;
+    grid-template-columns: repeat(8, var(--square));
+    width: max-content;
+    margin: 0 auto;
+    border: 4px solid light-dark(#5a3d28, #2e2018);
+    border-radius: 8px;
+}
+
+.square {
+    display: grid;
+    place-items: center;
+    width: var(--square);
+    height: var(--square);
+    padding: 0;
+    border: 0;
+    background: #ecd9b8;
+}
+
+button.square {
+    position: relative;
+    background: #7d5a3c;
+    touch-action: manipulation; /* no zooming on a double tap */
+}
+
+button.square:focus-visible {
+    z-index: 2;
+    outline-color: #ffffff;
+    outline-offset: -3px;
+}
+
+button.square.last {
+    background: #93703f;
+}
+
+.movable,
+.target,
+.chosen {
+    cursor: pointer;
+}
+
+.piece {
+    display: grid;
+    place-items: center;
+    width: 78%;
+    height: 78%;
+    border-radius: 50%;
+    font-size: calc(var(--square) * 0.46);
+    line-height: 1;
+}
+
+.piece[data-player="1"] {
+    background: #c32b38;
+    box-shadow: inset 0 0 0 calc(var(--square) * 0.07) #e0606b, 0 2px 3px rgb(0 0 0 / 0.45);
+    color: #ffffff;
+}
+
+.piece[data-player="2"] {
+    background: #fbf6ea;
+    box-shadow: inset 0 0 0 calc(var(--square) * 0.07) #cdbf9f, 0 2px 3px rgb(0 0 0 / 0.45);
+    color: #3b2a1c;
+}
+
+.square .piece {
+    position: relative;
+    z-index: 1;
+}
+
+.movable .piece {
+    outline: 3px solid #ffd65a;
+}
+
+.chosen .piece {
+    outline: 4px solid #ffffff;
+}
+
+.target::after {
+    content: "";
+    position: absolute;
+    width: 34%;
+    height: 34%;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    background: #ffd65a;
+}
+
+.online-players .piece {
+    --square: 1.6rem;
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+}

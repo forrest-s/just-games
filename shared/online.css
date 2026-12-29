@@ -1,0 +1,73 @@
+/* The page for playing online. See online-page.js. */
+.online-board[hidden],
+.online-card[hidden],
+.online-players[hidden],
+.toolbar [hidden] {
+    display: none;
+}
+
+#online {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.online-card {
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 30rem;
+    margin: 0 auto;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.online-card label {
+    font-weight: 600;
+}
+
+.online-card input {
+    width: 100%;
+    font: inherit;
+}
+
+.online-card strong,
+.online-players p {
+    overflow-wrap: anywhere;
+}
+
+.online-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.online-note {
+    color: var(--muted);
+}
+
+.online-note a {
+    color: inherit;
+}
+
+.online-players {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+}
+
+.online-players p {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.online-players .is-turn {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
