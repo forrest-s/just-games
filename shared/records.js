@@ -43,7 +43,10 @@ JG.records = {
         },
         2048: { best: ['score', 'tile'] },
         'five-letters': { levels: { all: 'Random words', daily: 'Daily word' }, counts: 'all', streak: true, averageGuesses: true },
-        'word-search': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, best: ['time'], counts: 'wins' }
+        'word-search': { levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' }, best: ['time'], counts: 'wins' },
+        mahjong: {
+            levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard', turtle: 'Turtle' }, best: ['time'], counts: 'wins'
+        }
     },
 
     // The game being played, by game id: { id, isCounted }. Its own ID goes with it to other

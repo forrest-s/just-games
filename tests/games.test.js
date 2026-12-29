@@ -186,3 +186,108 @@ describe('Sea Battle', () => {
         assert.ok(hard < medium - 8 && medium < easy - 15, `${easy} ${medium} ${hard}`);
     });
 });
+
+describe('Mahjong Solitaire', () => {
+    const { mahjong } = load('mahjong/rules');
+    const { LAYOUTS, isMatch, isFree, findMatches, deal, reshuffle } = mahjong;
+    const levels = Object.keys(LAYOUTS);
+
+    // Whether some order clears the tiles, trying up to `tries` positions.
+    function canClear(id, faces, left, tries = 200_000) {
+        const seen = new Set();
+        const search = () => {
+            if (!left.includes(true)) return true;
+            const key = left.map(Number).join('');
+            if (seen.has(key) || seen.size > tries) return false;
+            seen.add(key);
+            for (const [a, b] of findMatches(id, faces, left)) {
+                left[a] = left[b] = false;
+                if (search()) return true;
+                left[a] = left[b] = true;
+            }
+            return false;
+        };
+        return search();
+    }
+
+    test('the layouts have the right number of tiles, and none overlap or float', () => {
+        assert.deepEqual(copy(levels.map(id => LAYOUTS[id].length)), [72, 108, 144, 144]);
+        for (const id of levels) {
+            const overlaps = (a, b) => Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2;
+            LAYOUTS[id].forEach((place, i) => {
+                assert.ok(!LAYOUTS[id].some((other, j) => j !== i && other.z === place.z && overlaps(place, other)), `${id} ${i}`);
+                const under = LAYOUTS[id].filter(other => other.z === place.z - 1);
+                for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+                    const isHeld = under.some(other => place.x + x >= other.x && place.x + x < other.x + 2
+                        && place.y + y >= other.y && place.y + y < other.y + 2);
+                    assert.ok(place.z === 0 || isHeld, `${id} ${i} floats`);
+                }
+            });
+        }
+    });
+
+    test('a tile is only free with an open side and nothing on it', () => {
+        const layout = LAYOUTS.turtle;
+        const at = (x, y, z) => layout.findIndex(place => place.x === x && place.y === y && place.z === z);
+        const left = layout.map(() => true);
+        const [wing, first, second, top] = [at(0, 7, 0), at(2, 6, 0), at(2, 8, 0), at(13, 7, 4)];
+        assert.deepEqual([wing, first, second, top].map(i => isFree('turtle', left, i)), [true, false, false, true]);
+        left[wing] = false; // it was beside both rows
+        assert.deepEqual([first, second].map(i => isFree('turtle', left, i)), [true, true]);
+        const under = [at(12, 6, 3), at(14, 6, 3), at(12, 8, 3), at(14, 8, 3)];
+        assert.ok(under.every(i => !isFree('turtle', left, i)));
+        left[top] = false; // it was on all four
+        assert.ok(under.every(i => isFree('turtle', left, i)));
+    });
+
+    test('every deal has matching faces and can be won', () => {
+        for (const id of levels) {
+            const faces = deal(id);
+            const counts = {};
+            for (const face of faces) counts[face] = (counts[face] ?? 0) + 1;
+            for (const [face, count] of Object.entries(counts)) {
+                assert.ok(/^[fs]/.test(face) ? count === 1 : count === 2 || count === 4, `${face} ${count}`);
+            }
+            if (id !== 'hard' && id !== 'turtle') continue;
+            assert.equal(Object.keys(counts).length, 42);
+        }
+        for (let i = 0; i < 5; i++) {
+            const faces = deal('easy');
+            assert.ok(canClear('easy', faces, faces.map(() => true)));
+        }
+    });
+
+    test('flowers and seasons match among themselves', () => {
+        assert.deepEqual([['f1', 'f3'], ['s2', 's4'], ['f1', 's1'], ['d1', 'd1'], ['d1', 'd2'], ['d1', 'b1']]
+            .map(pair => isMatch(...pair)), [true, true, false, true, false, false]);
+    });
+
+    test('a shuffle can be won whenever that is possible, and keeps the same tiles', () => {
+        for (let game = 0; game < 30; game++) {
+            const id = levels[game % levels.length];
+            const faces = deal(id);
+            const left = faces.map(() => true);
+            // Plays at random until stuck, which is when people shuffle.
+            for (let matches; (matches = findMatches(id, faces, left)).length > 0;) {
+                const [a, b] = matches[Math.floor(Math.random() * matches.length)];
+                left[a] = left[b] = false;
+            }
+            const remaining = list => copy(list.filter((_, i) => left[i])).sort();
+            if (remaining(faces).length === 0) continue;
+            const next = reshuffle(id, faces, left);
+            if (!next) continue;
+            assert.deepEqual(remaining(next), remaining(faces));
+            assert.ok(next.every((face, i) => left[i] || face === faces[i]));
+            assert.ok(findMatches(id, next, left).length > 0);
+            if (remaining(faces).length <= 40) assert.ok(canClear(id, next, [...left]));
+        }
+    });
+
+    test('a shuffle gives up when the last two tiles are stacked', () => {
+        const layout = LAYOUTS.easy;
+        const top = layout.findIndex(place => place.z === 1);
+        const under = layout.findIndex(({ x, y, z }) => z === 0 && x === layout[top].x && y === layout[top].y);
+        const left = layout.map((_, i) => i === top || i === under);
+        assert.equal(reshuffle('easy', layout.map(() => 'd1'), left), null);
+    });
+});

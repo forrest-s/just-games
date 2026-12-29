@@ -172,6 +172,14 @@ JG.games = [
         category: 'puzzles',
         ready: true,
         icon: '🔎'
+    },
+    {
+        id: 'mahjong',
+        name: 'Mahjong Solitaire',
+        description: 'Take away matching tiles until the board is clear. Four layouts, and every deal can be won.',
+        category: 'puzzles',
+        ready: true,
+        icon: '🀄'
     }
 ];
 

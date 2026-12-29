@@ -39,6 +39,7 @@ flowchart LR
 - **One copy of the rules.** The browser and the server run the same file for Checkers and Sea Battle, so they can't disagree. Four in a Row and Five Letters have a copy on each side, and tests check that they match.
 - **Leaderboards only use what the server saw.** Scores worked out in a browser can be faked, so those stay as private records. The server runs online games and marks the daily word, and doesn't send the word until your game is over. Places are worked out in SQL when asked for, never stored. Only 3 wins a month against the same person count, so friends can't trade them.
 - **No passwords to protect.** Signing in uses Google, with PKCE between the site and the API and between the API and Google. The database only holds hashes of session tokens.
+- **Backups are only useful if they restore.** The server backs up the database every day, away from where it's hosted. [One command](server/deploy/backups.sh) restores the newest into a temporary database and compares it with the live one, and the tests do the same on every push. [Another check](.github/workflows/watch.yml) runs every hour and emails me if the API is down or a backup is late.
 - **One account can't use up the server.** There are limits on what each account can store and send, and saves are compressed in the browser, which makes them about 40 times smaller.
 - **No framework.** Each page only needs a few scripts, and the site opens straight from a folder. The cost is writing things a framework would provide, such as redrawing the board.
 
@@ -85,6 +86,7 @@ You can play all of these against the computer, or with 2 to 4 people sharing a 
 | 2048 | Slide and merge the tiles until you reach 2048 |
 | Five Letters | Guess the hidden word in six tries, with random words or one a day that is the same for everyone |
 | Word Search | Find every hidden word, with Easy, Medium and Hard grids on 12 themes |
+| Mahjong Solitaire | Take away matching tiles until the board is clear, with four layouts and only deals that can be won |
 
 New to a game? Look for "How to play" below the board.
 

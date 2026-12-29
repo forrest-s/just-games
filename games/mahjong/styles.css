@@ -1,0 +1,71 @@
+/* Tiles are 3 wide by 4 tall. Each layer sits a little up and to the left of the one below,
+   which shows the thickness on the right and bottom. */
+.board {
+    --rise: calc(var(--tile) * 0.12);
+    --tile: min(
+        56px,
+        (100vw - 1.25rem) / (var(--columns) + var(--layers) * 0.12 + 0.15),
+        max(34px, (100dvh - 330px) / (var(--rows) + 0.6) * 0.75)
+    );
+    position: relative;
+    width: calc(var(--tile) * var(--columns) + var(--rise) * (var(--layers) + 1));
+    height: calc(var(--tile) * 4 / 3 * var(--rows) + var(--rise) * (var(--layers) + 1));
+    margin: 0 auto;
+}
+
+.tile {
+    position: absolute;
+    left: calc(var(--x) * var(--tile) + (var(--layers) - var(--z)) * var(--rise));
+    top: calc(var(--y) * var(--tile) * 4 / 3 + (var(--layers) - var(--z)) * var(--rise));
+    width: var(--tile);
+    height: calc(var(--tile) * 4 / 3);
+    padding: 0;
+    border: 1px solid #a8977a;
+    border-radius: calc(var(--tile) * 0.12);
+    background: #fffdf6;
+    box-shadow: 1px 1px 0 #d9c9a8, var(--rise) var(--rise) 0 #b99b6b, calc(var(--rise) + 1px) calc(var(--rise) + 2px) 3px rgb(0 0 0 / 0.3);
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation; /* no zooming on a double tap */
+}
+
+.tile[hidden] {
+    display: none;
+}
+
+.tile svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tile.blocked {
+    background: #dcd3c0;
+    cursor: default;
+}
+
+@media (hover: hover) {
+    .tile:not(.blocked):hover {
+        background: #fff1c2;
+    }
+}
+
+.tile.picked,
+.tile.hinted {
+    background: #ffe08a;
+    outline: 3px solid #b3541e;
+    outline-offset: -3px;
+}
+
+.tile.hinted {
+    outline-style: dashed;
+}
+
+.tile:focus-visible {
+    outline: 3px solid #23518f;
+    outline-offset: -3px;
+}
+
+.leaving {
+    pointer-events: none;
+}
