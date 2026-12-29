@@ -96,7 +96,7 @@ export async function startApi(limits: Partial<typeof NO_LIMITS> = {}) {
         const { secret, challenge } = makeSecret();
         const { returned } = await visitGoogle(email, { challenge });
         const { body } = await sendAs()('POST', '/auth/session', { code: returned.searchParams.get('code'), secret });
-        return { ...body, send: sendAs(body.token) } as { token: string; player: { id: string; email: string; name: string | null }; send: Send };
+        return { ...body, send: sendAs(body.token) } as { token: string; player: { id: string; email: string; name: string | null; isListed: boolean }; send: Send };
     }
 
     return { pool, url: config.API_URL, sendAs, visitGoogle, makeSecret, signIn, restart, stop };

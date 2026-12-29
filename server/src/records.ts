@@ -9,13 +9,13 @@ const name = z.string().min(1).max(40);
 const count = z.number().int().min(0).max(1_000_000_000).default(0);
 const numbers = z.record(name, z.number());
 
-// Only the server adds these, when an online game ends.
-const notOnline = (level: string) => level !== 'online';
+// Only the server adds these: online games, and the daily word.
+const isAllowed = (level: string) => !['online', 'daily'].includes(level);
 
 const results = z.array(z.object({
     id: z.uuid(),
     game: name,
-    level: name.refine(notOnline),
+    level: name.refine(isAllowed),
     won: z.boolean().nullable(),
     isCounted: z.boolean(),
     stats: numbers,
@@ -25,7 +25,7 @@ const results = z.array(z.object({
 const guestRecords = z.object({
     id: z.uuid(),
     takenAt: z.iso.datetime(),
-    records: z.record(name, z.record(name.refine(notOnline), z.object({
+    records: z.record(name, z.record(name.refine(isAllowed), z.object({
         played: count,
         won: count,
         streak: count,
@@ -36,7 +36,8 @@ const guestRecords = z.object({
     })))
 });
 
-export function recordRoutes(pool: Pool): Router {
+// Calls onClear() when someone clears theirs, as the leaderboards have changed.
+export function recordRoutes(pool: Pool, onClear: () => void): Router {
     const router = Router();
 
     router.get('/records', async (_request, response) => {
@@ -46,6 +47,7 @@ export function recordRoutes(pool: Pool): Router {
 
     router.delete('/records', async (_request, response) => {
         await pool.query('select clear_records($1)', [playerOf(response).id]);
+        onClear();
         response.sendStatus(204);
     });
 

@@ -282,6 +282,8 @@ describe('records', () => {
         const [forAnn, forBob] = [await online(ann.send), await online(bob.send)];
         assert.deepEqual([forAnn.played, forAnn.won, forAnn.streak], [1, 1, 1]);
         assert.deepEqual([forBob.played, forBob.won, forBob.streak], [1, 0, 0]);
+        const { rows } = await api.pool.query('select winner, loser from online_results');
+        assert.deepEqual(rows, [{ winner: ann.player.id, loser: bob.player.id }]);
     });
 
     test("don't count against yourself, or before both have moved", async () => {
@@ -293,6 +295,18 @@ describe('records', () => {
         short.two.send({ type: 'give-up', round: 1 });
         await until(() => short.one.game.winner === 1);
         assert.equal(await online(ann.send), undefined);
+    });
+
+    test('only reach the leaderboard for two accounts and a real length of game', async () => {
+        const [ann, bob] = [await api.signIn('ann-l@example.test'), await api.signIn('bob-l@example.test')];
+        const mine = async () => (await api.pool.query('select 1 from online_results where $1 in (winner, loser)', [ann.player.id])).rows.length;
+        await playAll(await startGame({ host: ann.send }), RED_WINS); // against a guest
+        const short = await startGame({ host: ann.send, guest: bob.send });
+        await playAll(short, [0, 1, 0, 1]);
+        short.two.send({ type: 'give-up', round: 1 });
+        await until(() => short.one.game.winner === 1);
+        assert.equal(await mine(), 0);
+        assert.equal((await online(ann.send)).won, 2);
     });
 
     test("can't be sent by a browser", async () => {

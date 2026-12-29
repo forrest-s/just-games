@@ -45,7 +45,8 @@
         if (!session) return;
         find('email').textContent = session.email;
         find('sign-in-again').hidden = !session.isExpired;
-        find('delete').hidden = find('name-form').hidden = Boolean(session.isExpired);
+        find('delete').hidden = find('name-form').hidden = find('listed-row').hidden = Boolean(session.isExpired);
+        find('listed').checked = Boolean(session.isListed);
         if (!isEditingName) find('name').value = session.name ?? '';
     }
 
@@ -115,11 +116,30 @@
                 JG.account.update(player);
                 message.textContent = `Your name is now ${player.name}.`;
             } catch (error) {
-                if (error.status === 409) message.textContent = 'Someone already has that name. Please try another.';
+                if (error.status === 422) message.textContent = "That name isn't allowed. Please try another.";
+                else if (error.status === 409) message.textContent = 'Someone already has that name. Please try another.';
                 else if (error.status === 400) message.textContent = 'Use 2 to 20 letters and numbers. You can put a single space, dot, dash or underscore between them.';
                 else throw error;
             }
         });
+    });
+
+    find('listed').addEventListener('change', async () => {
+        const box = find('listed');
+        const isListed = box.checked;
+        box.disabled = true;
+        await attempt("That wasn't saved. Check your connection and try again.", async () => {
+            try {
+                JG.account.update(await JG.backend.setListed(isListed));
+                message.textContent = isListed ? 'You will appear on the leaderboards.' : 'You are off the leaderboards.';
+            } catch (error) {
+                if (error.status === 400) message.textContent = 'Save a player name first.';
+                else if (error.status === 422) message.textContent = "Your player name isn't allowed on the leaderboards. Please choose another first.";
+                else throw error;
+            }
+        });
+        box.disabled = false;
+        show(); // puts the tick back if it wasn't saved
     });
 
     find('sign-out').addEventListener('click', async () => {

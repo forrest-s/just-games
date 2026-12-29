@@ -1,0 +1,97 @@
+.leaderboards {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+}
+
+.leaderboards [hidden],
+.leaderboards-message:empty {
+    display: none;
+}
+
+.leaderboards a:not(.button) {
+    color: inherit;
+}
+
+.leaderboard-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    align-items: start;
+    gap: 1rem;
+    width: 100%;
+}
+
+.leaderboard-card {
+    display: grid;
+    justify-items: start;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.leaderboard-card h2 {
+    font-size: 1.15rem;
+}
+
+.leaderboard-card > div {
+    width: 100%;
+}
+
+.leaderboard-note {
+    color: var(--muted);
+}
+
+.leaderboard-card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-card th,
+.leaderboard-card td {
+    padding: 0.35rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+}
+
+.leaderboard-card th {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.leaderboard-card :is(th, td):first-child {
+    width: 3.2rem;
+    text-align: left;
+}
+
+.leaderboard-card .name {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.leaderboard-card tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.leaderboard-card .mine td {
+    font-weight: 700;
+}
+
+.leaderboard-card .further-down td {
+    border-top: 3px double var(--border);
+}
+
+.leaderboard-rules ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.5rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.leaderboard-rules summary {
+    cursor: pointer;
+}

@@ -41,7 +41,8 @@ const message = z.discriminatedUnion('type', [
 type Client = { socket: WebSocket; seat: Seat; token: string };
 type Room = { game: Game; clients: Set<Client> }; // a game that someone has open
 
-export function createOnline(config: Config, pool: Pool, limits: Limits, wrongTokens: Tally) {
+// Calls onFinish() when a game ends, as the leaderboards have changed.
+export function createOnline(config: Config, pool: Pool, limits: Limits, wrongTokens: Tally, onFinish: () => void) {
     const rooms = new Map<string, Room>();
 
     // ---- Creating and joining ----
@@ -153,6 +154,7 @@ export function createOnline(config: Config, pool: Pool, limits: Limits, wrongTo
             if (request.type === 'look') return send(socket, gameFor(room, client.seat));
             const before = room.game.version;
             const game = await act(pool, client.token, request);
+            if (game.winner !== null) onFinish();
             if (game.version > before) show(game);
             else send(socket, gameFor(room, client.seat)); // nothing changed, so only they need to know
         }

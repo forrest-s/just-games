@@ -90,3 +90,40 @@
     color: var(--muted);
     text-align: center;
 }
+
+/* The daily word */
+.board[hidden],
+.keyboard[hidden],
+.daily-card[hidden],
+.toolbar [hidden] {
+    display: none;
+}
+
+.daily-card {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    width: min(100%, 30rem);
+    margin: 0 auto;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    text-align: center;
+}
+
+.daily-card p:empty {
+    display: none;
+}
+
+.daily-card strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.daily-note {
+    color: var(--muted);
+}
+
+.daily-note a {
+    color: inherit;
+}

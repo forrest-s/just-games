@@ -66,7 +66,7 @@
     }
 
     clearButton.addEventListener('click', async () => {
-        const place = JG.account.read() ? ' This clears them on all your devices.' : '';
+        const place = JG.account.read() ? ' This clears them on all your devices, and takes your results off the leaderboards.' : '';
         if (!window.confirm(`Clear every record for every game?${place} This can't be undone.`)) return;
         clearButton.disabled = true;
         try {
@@ -79,6 +79,7 @@
         render();
     });
     window.addEventListener('justgames:synced', render);
+    document.getElementById('to-leaderboards').hidden = !JG.backend.isAvailable;
     if (JG.account.read()) document.getElementById('place').textContent = 'Records are saved to your account.';
 
     // Coming back with the Back button can show an old copy of the page.

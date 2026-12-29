@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Word | Just Games</title>
+    <link rel="stylesheet" href="../../shared/base.css">
+    <link rel="stylesheet" href="../../shared/cards/cards.css">
+    <link rel="stylesheet" href="../../shared/dice/dice.css">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="../../shared/core.js"></script>
+    <script src="../../shared/appearance.js"></script>
+    <script src="../../shared/themes.js"></script>
+    <script src="../../shared/cards/decks.js"></script>
+    <script src="../../shared/dice/styles.js"></script>
+    <script src="../../shared/backend.js" defer></script>
+    <script src="../../shared/timer.js" defer></script>
+    <script src="../../shared/records.js" defer></script>
+    <script src="../../shared/sync.js" defer></script>
+    <script src="../../shared/games.js" defer></script>
+    <script src="../../shared/header.js" defer></script>
+    <script src="rules.js" defer></script>
+    <script src="board.js" defer></script>
+    <script src="daily.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page game-page">
+        <h1>Daily Word</h1>
+        <div class="toolbar">
+            <a href="index.html" class="button-quiet">Random Words</a>
+            <a href="../../leaderboards.html" class="button-quiet">Leaderboards</a>
+        </div>
+        <p id="message" class="message" role="status"></p>
+
+        <section id="sign-in" class="daily-card" hidden>
+            <p>Everyone gets the same word each day, and one try at it. You need to be signed in, so that the server can keep your guesses.</p>
+            <a href="../../account.html" class="button">Go to Sign In</a>
+        </section>
+
+        <section id="finished" class="daily-card" hidden>
+            <p id="place"></p>
+            <p>Next word in <strong id="countdown" role="timer"></strong></p>
+            <p id="list-hint" class="daily-note">To show your name on the <a href="../../leaderboards.html">leaderboards</a>, turn it on there.</p>
+        </section>
+
+        <div id="board" class="board" hidden></div>
+        <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard" hidden></div>
+        <p id="stats" class="stats"></p>
+        <details class="rules">
+            <summary>How to play</summary>
+            <ul>
+                <li>Guess the hidden five-letter word in six tries. Everyone gets the same word, and it changes at midnight UTC.</li>
+                <li>Green means the letter is in the right place. Yellow with a dashed edge means it is in the word, but somewhere else. Gray means it is not in the word.</li>
+                <li>If your guess repeats a letter more often than the word does, the extra ones are gray.</li>
+                <li>Any five letters count as a guess, even if they are not a real word.</li>
+                <li>You can leave and come back, even on another device. A game you haven't finished when the word changes doesn't count.</li>
+                <li>Getting it in one guess is worth 6 points on the monthly leaderboard, down to 1 point for six guesses.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

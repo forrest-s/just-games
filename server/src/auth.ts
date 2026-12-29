@@ -20,7 +20,10 @@ const SIGN_IN_TIME = 10 * 60 * 1000; // ms to finish on Google's page
 export const hash = (text: string) => createHash('sha256').update(text).digest();
 export const randomText = () => randomBytes(32).toString('base64url');
 
-export type Player = { id: string; email: string; name: string | null };
+export type Player = { id: string; email: string; name: string | null; isListed: boolean };
+
+// The columns that make one.
+export const PLAYER = 'players.id, players.email, players.name, players.is_listed as "isListed"';
 
 // The player a request comes from. Only for routes behind requirePlayer.
 export const playerOf = (response: Response): Player => response.locals.player as Player;
@@ -32,13 +35,13 @@ export async function findPlayer(pool: Pool, request: Request): Promise<Player |
     const token = tokenOf(request);
     if (!token) return null;
     const { rows } = await pool.query(`
-        select players.id, players.email, players.name, last_used_at < now() - interval '1 day' as is_old
+        select ${PLAYER}, last_used_at < now() - interval '1 day' as is_old
         from sessions join players on players.id = player_id
         where token_hash = $1 and last_used_at > now() - interval '90 days'`, [hash(token)]);
-    const player = rows[0];
-    if (!player) throw new HttpError(401, 'Not signed in');
-    if (player.is_old) await pool.query('update sessions set last_used_at = now() where token_hash = $1', [hash(token)]);
-    return { id: player.id, email: player.email, name: player.name };
+    const { is_old: isOld, ...player } = rows[0] ?? {};
+    if (!player.id) throw new HttpError(401, 'Not signed in');
+    if (isOld) await pool.query('update sessions set last_used_at = now() where token_hash = $1', [hash(token)]);
+    return player;
 }
 
 // Turns away anyone who isn't signed in.
@@ -151,7 +154,7 @@ export function authRoutes(config: Config, pool: Pool): Router {
         // A good moment to clear out ones that no longer work.
         await pool.query("delete from sessions where last_used_at < now() - interval '90 days'");
         await pool.query("delete from sign_in_codes where created_at < now() - interval '1 minute'");
-        const player = await pool.query('select id, email, name from players where id = $1', [found.player_id]);
+        const player = await pool.query(`select ${PLAYER} from players where id = $1`, [found.player_id]);
         response.status(201).json({ token, player: player.rows[0] });
     });
 

@@ -85,6 +85,7 @@ JG.backend = (() => {
 
         getPlayer: () => call('GET', '/me'),
         rename: name => call('PATCH', '/me', { name }),
+        setListed: isListed => call('PATCH', '/me', { isListed }), // on the leaderboards
         signOut: () => call('DELETE', '/auth/session'),
         deleteAccount: () => call('DELETE', '/me'),
 
@@ -92,6 +93,10 @@ JG.backend = (() => {
         clearRecords: () => call('DELETE', '/records'),
         sendResults: results => call('POST', '/results', results),
         importRecords: batch => call('POST', '/record-imports', batch),
+
+        getLeaderboards: () => callAsAnyone('GET', '/leaderboards'),
+        getDaily: () => call('GET', '/daily'),
+        sendDailyGuess: guess => call('POST', '/daily/guesses', guess), // { day, number, guess }
 
         // Online games. Creating one returns { code, token }, and joining one { token }.
         onlineUrl: `${url.replace(/^http/, 'ws')}/online`,

@@ -144,7 +144,7 @@ JG.games = [
     {
         id: 'five-letters',
         name: 'Five Letters',
-        description: 'Guess the hidden word in six tries.',
+        description: 'Guess the hidden word in six tries. There is a daily word too.',
         category: 'puzzles',
         ready: true,
         icon: '🔤'

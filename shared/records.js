@@ -40,7 +40,7 @@ JG.records = {
             counts: 'all'
         },
         2048: { best: ['score', 'tile'] },
-        'five-letters': { counts: 'all', streak: true, averageGuesses: true }
+        'five-letters': { levels: { all: 'Random words', daily: 'Daily word' }, counts: 'all', streak: true, averageGuesses: true }
     },
 
     // The game being played, by game id: { id, isCounted }. Its own ID goes with it to other

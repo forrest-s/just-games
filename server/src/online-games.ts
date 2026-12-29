@@ -27,6 +27,7 @@ export type Action =
     | { type: 'give-up'; round: number }
     | { type: 'rematch'; round: number };
 
+const SHORTEST_WIN = 7; // moves
 const KEPT_FOR = "interval '7 days'";
 const gone = () => new HttpError(410, "That game isn't there any more");
 
@@ -154,6 +155,12 @@ async function addToRecords(client: PoolClient, { players, roundId, moves, winne
             insert into results (player_id, id, game, level, won, is_counted, finished_at)
             values ($1, $2, 'four-in-a-row', 'online', $3, true, now())
             on conflict do nothing`, [player, roundId, winner === 0 ? null : winner === i + 1]);
+    }
+    // The leaderboard is only for games between two accounts, as anyone could beat a guest in
+    // another window. Giving up before a real win is possible doesn't count there either.
+    if (winner && players[0] && players[1] && moves.length >= SHORTEST_WIN) {
+        await client.query('insert into online_results (id, winner, loser) values ($1, $2, $3) on conflict do nothing',
+            [roundId, players[winner - 1], players[otherSeat(winner) - 1]]);
     }
 }
 

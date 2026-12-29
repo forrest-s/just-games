@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboards | Just Games</title>
+    <link rel="stylesheet" href="shared/base.css">
+    <link rel="stylesheet" href="shared/cards/cards.css">
+    <link rel="stylesheet" href="shared/dice/dice.css">
+    <link rel="stylesheet" href="leaderboards.css">
+    <!-- Not deferred: applies the saved appearance before the page is drawn. -->
+    <script src="shared/core.js"></script>
+    <script src="shared/appearance.js"></script>
+    <script src="shared/themes.js"></script>
+    <script src="shared/cards/decks.js"></script>
+    <script src="shared/dice/styles.js"></script>
+    <script src="shared/backend.js" defer></script>
+    <script src="shared/timer.js" defer></script>
+    <script src="shared/records.js" defer></script>
+    <script src="shared/sync.js" defer></script>
+    <script src="shared/header.js" defer></script>
+    <script src="leaderboards.js" defer></script>
+</head>
+<body>
+    <site-header></site-header>
+    <main class="page leaderboards">
+        <h1>Leaderboards</h1>
+        <p id="message" class="leaderboards-message" role="status"></p>
+
+        <section id="listing" class="leaderboard-card" hidden>
+            <p id="listing-text"></p>
+            <a href="account.html" id="to-account" class="button" hidden></a>
+            <button type="button" id="toggle" class="button" hidden></button>
+        </section>
+
+        <div id="boards" class="leaderboard-list" hidden>
+            <section class="leaderboard-card">
+                <h2>Daily Word: today</h2>
+                <p class="leaderboard-note">Fewest guesses. <a href="games/five-letters/daily.html">Play today's word</a></p>
+                <div id="today"></div>
+            </section>
+            <section class="leaderboard-card">
+                <h2>Daily Word: <span class="month"></span></h2>
+                <p class="leaderboard-note">6 points for one guess, down to 1 point for six.</p>
+                <div id="daily"></div>
+            </section>
+            <section class="leaderboard-card">
+                <h2>Online Four in a Row: <span class="month"></span></h2>
+                <p class="leaderboard-note">Most wins between signed-in players. <a href="games/four-in-a-row/online.html">Invite a friend</a></p>
+                <div id="online"></div>
+            </section>
+        </div>
+
+        <details class="leaderboard-rules">
+            <summary>How it works</summary>
+            <ul>
+                <li>Only results the server worked out itself are here, so nobody can send in a made-up score.</li>
+                <li>You only appear if you choose to. Your email address is never shown.</li>
+                <li>The monthly boards start again on the first of each month, and days change at midnight UTC.</li>
+                <li>Up to 3 wins a month against the same person count, and so do up to 3 losses. A game also needs at least 7 moves.</li>
+                <li>Equal scores share a place. In Four in a Row, fewer losses goes first when wins are equal.</li>
+                <li>Clearing your records takes your results off the boards too.</li>
+            </ul>
+        </details>
+    </main>
+</body>
+</html>

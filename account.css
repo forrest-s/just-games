@@ -53,6 +53,18 @@
     font: inherit;
 }
 
+.account-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.account-check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--accent);
+}
+
 .account-note {
     color: var(--muted);
 }
