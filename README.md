@@ -41,6 +41,7 @@ flowchart LR
 - **No passwords to protect.** Signing in uses Google, with PKCE between the site and the API and between the API and Google. The database only holds hashes of session tokens.
 - **Backups are only useful if they restore.** The server backs up the database every day, away from where it's hosted. [One command](server/deploy/backups.sh) restores the newest into a temporary database and compares it with the live one, and the tests do the same on every push. [Another check](.github/workflows/watch.yml) runs every hour and emails me if the API is down or a backup is late.
 - **One account can't use up the server.** There are limits on what each account can store and send, and saves are compressed in the browser, which makes them about 40 times smaller.
+- **Offline is only a fallback.** With a connection, pages always come from the site, so nobody is stuck on an old version. [The offline copy](sw.js) is replaced all at once, so old and new files don't mix.
 - **No framework.** Each page only needs a few scripts, and the site opens straight from a folder. The cost is writing things a framework would provide, such as redrawing the board.
 
 ## Games
@@ -94,6 +95,16 @@ Every game saves itself when you leave, so you can switch to another and pick it
 
 The **Records** page keeps your best scores and times, and how many games you've won. The **Leaderboards** page ranks online games and the daily word. You only appear there if you choose to.
 
+## Install it
+
+The site can be installed as an app, with no app store:
+
+- **iPhone or iPad:** in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** in Chrome, open the menu and tap **Install app** or **Add to Home screen**.
+- **Computer:** in Chrome or Edge, use the install button in the address bar.
+
+Every game also works offline once you've opened the site. Signing in, online games, the daily word and leaderboards need a connection.
+
 ## Make it yours
 
 The **Appearance** menu at the top of every page changes the theme, card deck and dice, even in the middle of a game. Your choices are saved too.
@@ -143,6 +154,8 @@ index.html, home.js, home.css   the home page
 records.*                       the Records page
 leaderboards.*                  the Leaderboards page
 account.*, privacy.html         signing in, and what an account stores
+sw.js                           keeps a copy of the site for playing offline
+manifest.webmanifest, icons/    the name and icons for installing it as an app
 games/<id>/                     one folder for each game
 shared/
   games.js                      the list of games, which the home page is built from
@@ -186,6 +199,7 @@ The API's tests use a real database. They also run the site's own code as severa
 2. Add an entry to [`shared/games.js`](shared/games.js) to put it on the home page.
 3. To keep records, add it to [`shared/records.js`](shared/records.js). Call `JG.records.start()` when a game starts and `JG.records.add()` when it ends.
 4. To save it, use `JG.storage.keepGame()` from [`shared/core.js`](shared/core.js). It then syncs by itself.
+5. If it has more pages than `index.html`, add them to the list in [`sw.js`](sw.js) so they open offline. The tests check this.
 
 Much of the work may already be done:
 

@@ -1,0 +1,18 @@
+{
+    "name": "Just Games",
+    "short_name": "Just Games",
+    "description": "Card, dice, board and puzzle games, with no ads.",
+    "id": "./",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#eef2f7",
+    "theme_color": "#ffffff",
+    "categories": ["games"],
+    "icons": [
+        { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+        { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

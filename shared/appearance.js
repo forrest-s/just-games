@@ -23,6 +23,18 @@ JG.appearance = {
 
     apply(setting, option) {
         this.setVars(document.documentElement, option.vars);
+        if (option.vars['--surface']) this.colorBrowser(option.vars['--surface']);
+    },
+
+    // Matches a phone's status bar to the header.
+    colorBrowser(color) {
+        let meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'theme-color';
+            document.head.append(meta);
+        }
+        meta.content = color;
     },
 
     // Applies what is saved, after it has changed.

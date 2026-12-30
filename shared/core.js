@@ -141,3 +141,11 @@ JG.storage.prefix = JG.storage.prefixFor(JG.account.read());
 for (const type of ['pointerdown', 'keydown']) {
     window.addEventListener(type, () => { JG.isInUse = true; }, { capture: true });
 }
+
+// Keeps a copy of the site for playing offline, and lets it be installed as an app. Only on the
+// live site, so that it never gets in the way of trying out changes. See sw.js.
+if (location.protocol === 'https:' && navigator.serviceWorker) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register(`${JG.root}sw.js`).catch(() => {}); // the site works without it
+    });
+}
