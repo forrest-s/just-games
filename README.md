@@ -6,7 +6,7 @@ Card, dice, board and puzzle games that run in your browser. There are no ads an
 
 **[Play it here](https://forrest-s.github.io/just-games/)**
 
-![The home page, FreeCell in a dark theme, and 2048 on a phone](.github/images/screenshot.png)
+![The home page, and both sides of an online Sea Battle game, on a computer and a phone](.github/images/screenshot.png)
 
 ## How it's built
 
